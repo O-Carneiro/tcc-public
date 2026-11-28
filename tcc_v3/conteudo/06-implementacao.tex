@@ -6,11 +6,11 @@
 
 O Capítulo~\ref{cap:solucao} disse o que cada componente faz e por quê; este
 mostra onde cada um está no código, para quem quiser abrir os repositórios e
-acompanhar. O código está em dois repositórios: o \textit{fork} do kw, no ramo
+acompanhar. O código está em dois repositórios: o \textit{fork} do kw, na branch
 de telemetria \citep{kwfork_telemetry}, e o kw\_telemetry, com o kw\_tele, a
 configuração do Collector, o backend próprio e a demonstração
 \citep{kwtelemetry_repo}. O repositório do texto deste trabalho traz os dois
-como submódulos \citep{tccrepo}. As mudanças no kw ficam nesse ramo e não foram
+como submódulos \citep{tccrepo}. As mudanças no kw ficam nessa branch e não foram
 propostas ao projeto. Os trechos são das versões dos dois repositórios
 indicadas nas referências, e cada legenda indica o arquivo. Os comentários dos trechos são os do próprio código, e o texto remete
 aos números de linha de cada trecho. Linhas omitidas aparecem como
@@ -23,7 +23,7 @@ backend, e termina nos testes.
 
 A telemetria entra no kw pela função \texttt{kw}, no script de mesmo nome na
 raiz do repositório, que recebe todo comando que o usuário digita
-(Programa~\ref{prog:entrada}). O ramo acrescenta ao kw cerca de 3,6 mil linhas
+(Programa~\ref{prog:entrada}). A branch acrescenta ao kw cerca de 3,6 mil linhas
 em 30 arquivos, das quais 2,7 mil são testes; do resto, a maior parte é o
 disparador, \texttt{src/lib/telemetry.sh}, e o comando \texttt{kw telemetry},
 \texttt{src/telemetry.sh}.
@@ -842,7 +842,7 @@ sabe de antemão que a tabela de módulos existe, e essa é a extensibilidade da
 Seção~\ref{sec:extensibilidade} verificada sobre o esquema real.
 
 A Tabela~\ref{tab:suites-teste} resume o que cada suíte verifica. A suíte
-inteira do kw passa no ramo de telemetria como no projeto original, com as
+inteira do kw passa na branch de telemetria como no projeto original, com as
 mesmas falhas que já existem nele e nenhuma nova, e as ferramentas de estilo
 que o kw usa não acusam nada novo. Os testes do kw\_tele rodam no Python 3.10,
 a versão mínima.
