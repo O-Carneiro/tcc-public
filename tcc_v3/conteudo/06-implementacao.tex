@@ -41,8 +41,8 @@ function kw()
 
   mkdir -p "$KW_CACHE_DIR"
 
-  # Plain `.` instead of `include`, which forks `realpath`: this runs on every
-  # command. A partial installation just skips the gate.
+  # Plain `.` instead of `include`, which forks `realpath`: this runs on
+  # every command. A partial installation just skips the gate.
   if [[ -r "${KW_LIB_DIR}/lib/telemetry.sh" ]]; then %*\label{lin:entrada-if}*)
     . "${KW_LIB_DIR}/lib/telemetry.sh" --source-only &&
       telemetry_gate "$action"
@@ -322,7 +322,8 @@ A configuração da telemetria fica num arquivo próprio,
     \label{prog:config}}
 \begin{lstlisting}[style=wider]
 # [...]
-# exclude_fields=   (comma-separated attribute keys not to send, e.g. kw.build_modules.module_names) %*\label{lin:cfg-excl}*)
+# exclude_fields=   (comma-separated attribute keys not to send, %*\label{lin:cfg-excl}*)
+#                    e.g. kw.build_modules.module_names)
 
 telemetry_consent=ask %*\label{lin:cfg-consent}*)
 instance_id=
@@ -656,9 +657,10 @@ def _store_logs(body, gz):
             batch_id = cur.lastrowid
             _conn.executemany(
                 """INSERT OR IGNORE INTO log_record ( %*\label{lin:sto-ignore}*)
-                     batch_id, received_at, service_name, service_instance_id,
-                     pipeline_hop, scope_name, time_unix_nano,
-                     observed_time_unix_nano, body, event_id, attributes, dedupe_key)
+                     batch_id, received_at, service_name,
+                     service_instance_id, pipeline_hop, scope_name,
+                     time_unix_nano, observed_time_unix_nano, body,
+                     event_id, attributes, dedupe_key)
                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
                 [(batch_id, received_at, *r) for r in ok],
             )
