@@ -11,10 +11,8 @@ de telemetria \citep{kwfork_telemetry}, e o kw\_telemetry, com o kw\_tele, a
 configuração do Collector, o backend próprio e a demonstração
 \citep{kwtelemetry_repo}. O repositório do texto deste trabalho traz os dois
 como submódulos \citep{tccrepo}. As mudanças no kw ficam nesse ramo e não foram
-propostas ao projeto. Os trechos são do commit \texttt{3092757} do ramo de
-telemetria e do commit \texttt{e04ae44} do kw\_telemetry, a versão 0.1.0, e
-cada legenda indica o
-arquivo. Os comentários dos trechos são os do próprio código, e o texto remete
+propostas ao projeto. Os trechos são das versões dos dois repositórios
+indicadas nas referências, e cada legenda indica o arquivo. Os comentários dos trechos são os do próprio código, e o texto remete
 aos números de linha de cada trecho. Linhas omitidas aparecem como
 \texttt{[...]} dentro de um comentário da linguagem, e linhas longas foram
 quebradas para caber na página. O capítulo segue o caminho do dado, do kw ao
@@ -349,7 +347,7 @@ Programa~\ref{prog:gate-tempo}.
 Por fim, o \texttt{setup.sh} do kw instala o kw\_tele com a função
 \texttt{install\_kw\_tele}. Por padrão, ele baixa a versão publicada do
 kw\_tele, um único arquivo, no kw\_telemetry. Com a variável
-\texttt{KW\_TELE\_PATH} apontando para o diretório \texttt{client/kw\_tele}
+\texttt{KW\_TELE\_PATH} apontando para o diretório \texttt{kw\_tele}
 de uma cópia do kw\_telemetry, ele constrói o kw\_tele a partir dela. Se a
 instalação falha, o \texttt{setup.sh} avisa e continua, e o kw funciona sem
 telemetria, porque o passo 2 do disparador vê que o kw\_tele não está
@@ -360,7 +358,7 @@ Python.
 \section{O kw\_tele}
 \label{sec:impl-kwtele}
 
-O kw\_tele está em \texttt{client/kw\_tele} no kw\_telemetry
+O kw\_tele está em \texttt{kw\_tele} no kw\_telemetry
 \citep{kwtelemetry_repo}. É um programa em Python, a partir da versão 3.10, feito só
 com a biblioteca padrão: \texttt{sqlite3} para o banco, \texttt{json} para o
 documento e \texttt{urllib} para o envio. O usuário não o chama diretamente, porque
@@ -377,7 +375,7 @@ O caminho do dado dentro do kw\_tele passa por quatro módulos. O primeiro,
 tabelas são extensões do evento (Programa~\ref{prog:reflexao}).
 
 \begin{programruledcaption}{Como o kw\_tele reconhece uma tabela de extensão e nomeia os seus
-    atributos, em \texttt{client/\allowbreak{}kw\_tele/\allowbreak{}src/\allowbreak{}kw\_tele/\allowbreak{}reflect.py}
+    atributos, em \texttt{kw\_tele/\allowbreak{}src/\allowbreak{}kw\_tele/\allowbreak{}reflect.py}
     \citep{kwtelemetry_repo}.
     \label{prog:reflexao}}
 \begin{lstlisting}[language=python, style=wider]
@@ -428,7 +426,7 @@ pendentes do lote, em \texttt{events}, com os nomes das colunas de
 \texttt{event} em \texttt{names}.
 
 \begin{programruledcaption}{Do evento aos registros, o laço central de
-    \texttt{client/\allowbreak{}kw\_tele/\allowbreak{}src/\allowbreak{}kw\_tele/\allowbreak{}payload.py} \citep{kwtelemetry_repo}.
+    \texttt{kw\_tele/\allowbreak{}src/\allowbreak{}kw\_tele/\allowbreak{}payload.py} \citep{kwtelemetry_repo}.
     \label{prog:payload}}
 \begin{lstlisting}[language=python, style=wider]
 # [...]
@@ -491,7 +489,7 @@ do comando de exportação e o documento que embrulha os registros. O terceiro
 módulo é o envio, em \texttt{commands.py} (Programa~\ref{prog:envio}).
 
 \begin{programruledcaption}{O envio, em três trechos de
-    \texttt{client/\allowbreak{}kw\_tele/\allowbreak{}src/\allowbreak{}kw\_tele/\allowbreak{}commands.py} \citep{kwtelemetry_repo}.
+    \texttt{kw\_tele/\allowbreak{}src/\allowbreak{}kw\_tele/\allowbreak{}commands.py} \citep{kwtelemetry_repo}.
     Nos três, a indentação foi reduzida.
     \label{prog:envio}}
 \begin{lstlisting}[language=python, style=wider]
@@ -543,7 +541,7 @@ O quarto, \texttt{db.py}, grava a marca de envio
 (Programa~\ref{prog:marca}).
 
 \begin{programruledcaption}{A marca de envio, em
-    \texttt{client/\allowbreak{}kw\_tele/\allowbreak{}src/\allowbreak{}kw\_tele/\allowbreak{}db.py} \citep{kwtelemetry_repo}.
+    \texttt{kw\_tele/\allowbreak{}src/\allowbreak{}kw\_tele/\allowbreak{}db.py} \citep{kwtelemetry_repo}.
     \label{prog:marca}}
 \begin{lstlisting}[language=python, style=wider]
 def mark_sent(conn, marks, now):
@@ -769,7 +767,7 @@ cd tcc-public
 'unit/telemetry_dispatch_test|unit/setup_kw_tele_test|'\
 'unit/build_modules_test' )
 
-( cd kw_telemetry/client/kw_tele && python3 -m venv .venv && %*\label{lin:rod-kwtele}*)
+( cd kw_telemetry/kw_tele && python3 -m venv .venv && %*\label{lin:rod-kwtele}*)
     .venv/bin/pip install -r requirements-dev.txt &&
     .venv/bin/python -m pytest -q -m "not slow" )
 
@@ -798,7 +796,7 @@ registros no kw\_tele é testada sobre o arquivo de esquema real do kw
 (Programa~\ref{prog:teste-kwtele}).
 
 \begin{programruledcaption}{Um teste do kw\_tele sobre o esquema real do kw, em
-    \texttt{client/\allowbreak{}kw\_tele/\allowbreak{}tests/\allowbreak{}test\_payload.py} \citep{kwtelemetry_repo}.
+    \texttt{kw\_tele/\allowbreak{}tests/\allowbreak{}test\_payload.py} \citep{kwtelemetry_repo}.
     \label{prog:teste-kwtele}}
 \begin{lstlisting}[language=python, style=wider]
 class TestExtensibility(CliCase):
