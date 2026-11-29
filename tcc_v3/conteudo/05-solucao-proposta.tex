@@ -145,8 +145,9 @@ Do lado do kw, o registro de uso continua como era, e cada execução vira um
 evento no banco local, por um único ponto de escrita
 (Seção~\ref{sec:funcionalidades}). O que muda é que cada evento ganha uma marca de envio
 (Seção~\ref{sec:banco-local}) e que uma verificação curta, o disparador de
-envio, roda antes de cada comando. O
-disparador faz uma sequência de perguntas (Figura~\ref{fig:disparador}): se o
+envio, roda antes de cada comando. Este trabalho fixou como meta que o
+disparador acrescente menos de 15 milissegundos a cada comando, e a
+Seção~\ref{sec:val-custo} mede esse tempo. Ele faz uma sequência de perguntas (Figura~\ref{fig:disparador}): se o
 comando é o próprio \texttt{kw telemetry}, que fica de fora; se o kw\_tele
 está instalado; qual é o consentimento; e, com o consentimento dado, se o
 comando é dos que registram uso e se já é hora de enviar. Enquanto o usuário
@@ -236,11 +237,11 @@ gRPC.
 \label{sec:mapeamento}
 
 Esta seção acompanha um evento do kw do momento em que ele é gravado até sair
-da máquina como registro OTLP. O exemplo é uma compilação bem-sucedida com a
-lista de módulos, a fonte acrescentada ao kw como demonstração
-(Seção~\ref{sec:extensibilidade}). Quando o usuário compila o kernel, o kw grava
+da máquina como registro OTLP. O exemplo é uma execução bem-sucedida do
+\texttt{kw build} com a lista de módulos, a fonte acrescentada ao kw como demonstração
+(Seção~\ref{sec:extensibilidade}). Quando o \texttt{kw build} termina, o kw grava
 um evento, uma linha da tabela de eventos, com identificador, data e hora
-(Seção~\ref{sec:base-local}). O resto do que se sabe sobre aquela compilação fica nas tabelas de extensão
+(Seção~\ref{sec:base-local}). O resto do que se sabe sobre aquela execução fica nas tabelas de extensão
 do evento (Seção~\ref{sec:banco-local}). Aqui há duas. A da execução, com o comando, a duração e o estado em que
 terminou, já existia no kw. A da lista de módulos, com a contagem e os nomes,
 é a nova, acrescentada neste exemplo. O comando e o estado ficam como um número que aponta para uma tabela de nomes.
@@ -252,18 +253,18 @@ cliente. Para cada evento pendente, junta a linha do evento com as linhas das
 extensões que têm o mesmo identificador e troca cada número pelo nome
 correspondente. Cada linha de extensão vira um registro OTLP, e um evento sem
 extensão vira um registro só. Nem todo comando preenche todas as tabelas de
-extensão, porque cada comando grava só as que lhe dizem respeito. Compilar o kernel ou
-instalá-lo numa máquina de teste preenche a da execução e a dos módulos; listar
+extensão, porque cada comando grava só as que lhe dizem respeito. O \texttt{kw build}
+e a instalação do kernel numa máquina de teste preenchem a da execução e a dos módulos; listar
 ou remover os kernels instalados, só a da execução; o \texttt{pomodoro}
 preenche apenas a sua, de sessões de trabalho. O número de registros por evento
-varia, portanto, com o comando. A compilação do exemplo vira, portanto, dois
-registros com o mesmo identificador de evento
+varia, portanto, com o comando. No exemplo, a execução do \texttt{kw build}
+vira dois registros com o mesmo identificador de evento
 (Figura~\ref{fig:evento-registro}).
 
 \begin{figure}[!ht]
   \centering
   \resizebox{\textwidth}{!}{\input{figuras/fig-evento-registro}}
-  \caption{Um evento de compilação do kw virando dois registros OTLP, um por
+  \caption{O evento de uma execução do \texttt{kw build} virando dois registros OTLP, um por
     linha de extensão, sob um só recurso (Figura~\ref{fig:requisicao-otlp}). Valores
     ilustrativos.}
   \label{fig:evento-registro}
@@ -496,9 +497,9 @@ evento, que o cliente envia em todo registro e que o usuário não pode excluir
 identificador não se junta a nenhum outro.
 Com os dados de demonstração, a contagem de módulos vem dos registros da lista
 de módulos e o estado da execução vem dos de execução. Juntando os dois tipos,
-uma pergunta possível é se as compilações que falham têm mais módulos que as
-bem-sucedidas; outra, sem junção, é quantas compilações terminaram em cada
-estado a cada semana.
+uma pergunta possível é se as execuções do \texttt{kw build} que falham têm
+mais módulos que as bem-sucedidas; outra, sem junção, é quantas execuções do
+\texttt{kw build} terminaram em cada estado a cada semana.
 
 A consulta só devolve agregados. Nenhuma rota devolve um registro individual
 nem o identificador real de uma instalação, e os registros brutos ficam com
@@ -544,12 +545,12 @@ tiver, exista ele ou não no momento em que o usuário a configurou
 Seção~\ref{sec:criterios} visto pelo lado do design, e é o que o sexto objetivo
 deste trabalho pede (Seção~\ref{sec:objetivos}).
 
-A lista de módulos de uma compilação torna o argumento concreto. São os
+A lista de módulos de uma execução do \texttt{kw build} torna o argumento concreto. São os
 módulos que a configuração do kernel marca para serem compilados à
 parte. Ela foi acrescentada ao kw como exemplo do argumento, e não por ser um
-dado escolhido para coleta. No kw, e só nele, ela é uma tabela ligada ao evento da compilação ou da
-instalação e o código que a preenche (Seção~\ref{sec:banco-local}). Uma
-compilação ou uma instalação passa a gerar dois registros com o mesmo
+dado escolhido para coleta. No kw, e só nele, ela é uma tabela ligada ao evento de uma execução do \texttt{kw build} ou de
+uma instalação e o código que a preenche (Seção~\ref{sec:banco-local}). Uma
+execução do \texttt{kw build} ou uma instalação passa a gerar dois registros com o mesmo
 identificador de evento, um por tabela, e a chave de repetidos do backend, que
 inclui o corpo, os mantém separados. A prova de que o exemplo passa pelo
 caminho, sem mudança no kw\_tele nem no backend, está no

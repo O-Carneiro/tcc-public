@@ -32,8 +32,9 @@
       \texttt{kw.executed.status}                  & 815 \\
     \end{tabular}};
 
-  \node[pedido, anchor=north, text width=7.0cm] (q3) at (8.6, 0) {\textbf{quantos módulos tem, em média, uma compilação}\\
-    \textbf{que deu certo e uma que falhou?}\\[1pt]
+  \node[pedido, anchor=north, text width=7.0cm] (q3) at (8.6, 0) {\textbf{quantos módulos tem, em média,}\\
+    \textbf{uma execução do \texttt{kw build} que deu certo}\\
+    \textbf{e uma que falhou?}\\[1pt]
     {\scriptsize\texttt{GET /analysis/query?schema=build\_modules}}\\[-1pt]
     {\scriptsize\texttt{\&join=executed\&by=kw.executed.status}}\\[-1pt]
     {\scriptsize\texttt{\&measure=kw.build\_modules.module\_count}}};

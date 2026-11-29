@@ -3,3 +3,530 @@
 \chapter{Validação do protótipo}
 
 \label{cap:validacao}
+
+O Capítulo~\ref{cap:solucao} descreveu o caminho do dado como design, e o
+Capítulo~\ref{cap:implementacao}, como código. Este capítulo percorre o mesmo
+caminho como validação. A pergunta é se ele funciona inteiro, do comando do kw
+à resposta de uma consulta, com a lista de módulos como fonte nova, e quanto
+custa ao usuário. Com isso, o capítulo cumpre a verificação e a demonstração
+do quarto objetivo da Seção~\ref{sec:objetivos} e mostra o sexto na prática.
+
+Os dados são simulados, gerados pela própria demonstração, e nenhum dado de
+usuário real é coletado. Na leitura deste trabalho, isso basta, porque o que se
+valida é o caminho, que não depende dos valores que passam por ele. Qualquer
+dado serve, desde que exista. Os resultados dizem, portanto, o que se consegue
+perguntar aos dados, e não como o kw é usado. O capítulo segue a demonstração
+na ordem em que ela roda, da geração dos dados aos gráficos, e termina no tempo
+que o disparador acrescenta a cada comando do kw.
+
+\section{Os dados simulados}
+\label{sec:val-dados}
+
+A demonstração é um script do kw\_telemetry, \texttt{server/demo/run.sh}
+\citep{kwtelemetry_repo}, que monta e roda tudo com um comando. Por padrão, ele
+cria 30 instalações do kw, número que a opção \texttt{-n} muda, com mínimo de
+8. O lado do servidor é o mesmo da Seção~\ref{sec:impl-backend}, o Collector,
+na imagem oficial 0.121.0, e o backend próprio, em contêineres, pelo mesmo
+arquivo do Docker Compose, sem fila nem nova tentativa no Collector. No lado do
+cliente, o kw\_tele é construído a partir do código, pelo mesmo script que gera
+o arquivo publicado, e o kw é o da branch de telemetria
+\citep{kwfork_telemetry}. Cada instalação tem o seu diretório pessoal, um banco
+do kw criado a partir do esquema do próprio kw e uma configuração de telemetria
+que aponta para o Collector.
+
+Cada instalação ganha um histórico de uso passado, de 2 a 8 semanas, com datas
+contadas para trás a partir do dia da rodada. Ele tem de 4 a 22 execuções do
+\texttt{kw build}, cerca de 12\% delas com falha, e, conforme a instalação, execuções de
+\texttt{deploy}, \texttt{list}, \texttt{uninstall} e \texttt{modules\_deploy},
+cerca de 8\% com falha. As instalações diferem também na faixa do número de
+módulos. O gerador usa uma semente fixa, então os perfis e as quantidades se
+repetem de uma rodada para outra. O Programa~\ref{prog:mock-build} mostra a
+geração das execuções do \texttt{kw build}.
+
+\begin{programruledcaption}{A geração das execuções do \texttt{kw build} no histórico, com a
+    lista de módulos e o registro de cada uma, em
+    \texttt{server/\allowbreak{}demo/\allowbreak{}mockdata.py} \citep{kwtelemetry_repo}.
+    \label{prog:mock-build}}
+\begin{lstlisting}[language=python, style=wider]
+def names(cnt):
+    return ",".join(sorted(
+        "MOD_%d" % m for m in rng.sample(range(1, 901), min(cnt, 5)) %*\label{lin:mock-nomes}*)
+    )) if cnt else ""
+
+def build_modules_row(label, st, secs, cnt, mod_names):
+    return ("INSERT INTO build_modules_report (label_name,status," %*\label{lin:mock-view}*)
+            "date,time,elapsed_time_in_secs,module_count,module_names) "
+            f"VALUES ('{label}','{st}','{day()}','{hms()}',"
+            f"{secs},{cnt},'{mod_names}');")
+
+out = []
+nb = rng.randint(4, 22) %*\label{lin:mock-nb}*)
+for _ in range(nb):
+    cnt = modules() %*\label{lin:mock-cnt}*)
+    secs = max(1, int(rng.lognormvariate(0, 0.35) * (60 + cnt * 1.1)))
+    # As real kw: a failed build still records its .config modules
+    # and the full runtime.
+    st = "failure" if rng.random() < 0.12 else "success" %*\label{lin:mock-st}*)
+    out.append(build_modules_row("build", st, secs, cnt, names(cnt)))
+\end{lstlisting}
+\end{programruledcaption}
+
+A linha~\ref{lin:mock-nb} sorteia o número de execuções do \texttt{kw build}, e a
+linha~\ref{lin:mock-cnt}, o número de módulos de cada uma, dentro da faixa da
+instalação. A linha~\ref{lin:mock-st} sorteia a falha, e, como diz o
+comentário acima dela, uma execução com falha grava a lista de módulos, como faz o kw
+(Seção~\ref{sec:impl-kw}), e a duração inteira. A lista leva até
+cinco nomes fictícios e distintos, qualquer que seja a contagem
+(linha~\ref{lin:mock-nomes}), ao passo que o kw lista todos. A
+linha~\ref{lin:mock-view} monta a inserção na view
+\texttt{build\_modules\_report}, e o
+gatilho do kw grava o evento, a execução e a lista de módulos, pelo mesmo
+caminho que o \texttt{kw build} usa (Programa~\ref{prog:gatilho}). As
+execuções de \texttt{deploy} e \texttt{modules\_deploy} do histórico também
+gravam a lista por essa view, como no kw, e as de \texttt{list} e
+\texttt{uninstall} entram pela view \texttt{statistics\_report}, sem lista.
+
+O que é simulado é o histórico passado e a árvore do kernel. O kw, o kw\_tele,
+o Collector, o backend próprio e a rede entre eles, local, são os reais. A
+árvore tem só os diretórios do topo e um \texttt{make} falso, que espera um
+segundo e termina com sucesso. Duas instalações não têm \texttt{.config}, e o
+histórico delas tem zero módulos. Nas outras, o \texttt{.config} tem linhas de
+módulos fictícias. Assim, o \texttt{kw build} que cada instalação roda antes do
+consentimento executa o código real do kw e grava uma execução de verdade,
+com a lista de módulos lida do \texttt{.config}, vazia nas duas que não o
+têm, que é a extensão da
+Seção~\ref{sec:extensibilidade} em funcionamento. Essa execução entra no
+histórico da instalação. Os valores são inventados, mas o caminho que eles
+percorrem é o do kw.
+
+\section{O kw e o consentimento}
+\label{sec:val-consentimento}
+
+Depois do histórico e do \texttt{kw build} da Seção~\ref{sec:val-dados}, cada
+instalação responde ao consentimento. Na demonstração, os comandos do kw rodam
+sem terminal, e sem terminal o disparador não pergunta nada
+(Seção~\ref{sec:cliente}). As respostas vêm, então, pelos comandos do
+\texttt{kw telemetry} (Tabela~\ref{tab:comandos-telemetria}). O
+\texttt{opt-in -{}-include-history}, o \texttt{opt-in} e o \texttt{opt-out}
+fazem no kw\_tele a mesma chamada que as três respostas da pergunta, que são
+aceitar com os eventos já gravados, aceitar só dali em diante e recusar. A
+pergunta no terminal é verificada à parte, nos testes de unidade do kw, que
+rodam o disparador e o \texttt{kw telemetry consent} num pseudoterminal e
+conferem que a pergunta aparece e que a resposta chega ao kw\_tele
+(Seção~\ref{sec:impl-testes} e Tabela~\ref{tab:suites-teste}).
+
+Das 30 instalações, 26 aceitam com o histórico, uma aceita só dali em diante e
+três recusam. Os papéis seguem a ordem das instalações. As três últimas
+recusam, a anterior a elas aceita sem o histórico e as demais aceitam com ele,
+de modo que, com outro valor de \texttt{-n}, continuam sendo três recusas e
+uma instalação sem histórico. A primeira instalação, que aceita com o
+histórico, também exclui um campo. Depois do opt-in, ela acrescenta à sua
+configuração a linha \texttt{exclude\_fields=kw.build\_modules.module\_names},
+a lista de exclusão do Programa~\ref{prog:config} (linha~\ref{lin:cfg-excl}),
+com o atributo dos nomes dos módulos. O campo é um exemplo do mecanismo de
+exclusão.
+
+As conferências deste passo rodam depois do envio, descrito na
+Seção~\ref{sec:val-envio}, e todas passaram na rodada. Nas três instalações
+que recusaram, o \texttt{kw telemetry upload} termina com o código de saída 3,
+o de recusa, e nenhum evento fica marcado como enviado. Na instalação que
+excluiu o campo, o backend tem registros da lista de módulos, e nenhum deles
+traz o atributo dos nomes, que aparece nos registros de outras instalações. A
+exclusão vale, portanto, só para a instalação que a configurou, e os registros
+dela continuam chegando, sem o campo.
+
+Na instalação que aceita só dali em diante, o kw\_tele marca como excluídos os
+eventos ainda pendentes, com $-1$ na marca de envio
+(Programa~\ref{prog:esquema}, linha~\ref{lin:esq-sent}), antes de gravar o consentimento. Depois do
+opt-in, ela roda mais um \texttt{kw build} real. Como a instalação ainda não
+enviou nada, já é hora de enviar, e o disparador dispara o kw\_tele, cujo
+envio termina com sucesso. Em seguida, a instalação pede mais um envio pelo
+\texttt{kw telemetry upload}. Na rodada, ela guarda 38 eventos excluídos, e o
+backend tem dela dois registros, a execução e a lista de módulos do
+\texttt{kw build} feito depois do opt-in, os mesmos que ela marcou como
+enviados. Os dois vêm do mesmo evento, cujo identificador é maior que o de
+todo evento excluído, e nenhum evento excluído chegou ao backend.
+
+\section{O envio}
+\label{sec:val-envio}
+
+Nas instalações que aceitaram, todo envio parte do kw, e a demonstração nunca
+chama o kw\_tele diretamente. O primeiro envio das instalações que aceitaram
+com o histórico é pedido pelo \texttt{kw telemetry upload}, que chama o
+kw\_tele com o envio forçado, sem esperar a decisão do disparador. Na
+instalação que aceitou sem o histórico, o primeiro envio é o que o disparador
+dispara (Seção~\ref{sec:val-consentimento}). Depois do primeiro envio, o
+backend tinha 1088 registros, exatamente o número que as instalações marcaram
+como enviado (Programa~\ref{prog:val-saida},
+linha~\ref{lin:val-saida-igual}).
+
+\begin{programruledcaption}{Trechos da saída da rodada da demonstração,
+    \texttt{server/\allowbreak{}demo/\allowbreak{}run.sh} \citep{kwtelemetry_repo}.
+    \label{prog:val-saida}}
+\begin{lstlisting}[style=wider]
+== 3. collection and storage
+# [...]
+  PASS  sink log_record rows (1088) == locally sent-marked records (1088) %*\label{lin:val-saida-igual}*)
+  PASS  no duplicate record in the sink
+# [...]
+  PASS  sink count unchanged after second upload %*\label{lin:val-saida-seg}*)
+# [...]
+  PASS  sink down: upload exits 5 (got 5), pending stays 2 %*\label{lin:val-saida-falha}*)
+  PASS  after recovery: upload exits 0 (got 0), pending 0 %*\label{lin:val-saida-volta}*)
+  PASS  sink holds exactly the sent-marked records, no duplicates
+# [...]
+== summary
+# [...]
+  records in sink: 1100; log_record_raw: 0 %*\label{lin:val-saida-total}*)
+RESULT: all checks passed (usage data is MOCK) %*\label{lin:val-saida-res}*)
+\end{lstlisting}
+\end{programruledcaption}
+
+No lado do cliente, a conta soma os eventos com marca de envio e as linhas da
+lista de módulos ligadas a eles, porque cada uma dessas linhas vira um
+registro a mais, com o identificador do seu evento
+(Figura~\ref{fig:evento-registro}). No lado do servidor, a conta é a das
+linhas da tabela de registros do backend, e nenhuma delas está repetida, nem a
+linha inteira nem a chave com que o backend reconhece repetidos, a instalação,
+o tipo e o identificador do evento. Os
+registros da lista de módulos chegam como mais um tipo, e nem o kw\_tele nem
+o backend têm código próprio para eles (Seção~\ref{sec:extensibilidade}). A
+extensão passa, assim, pelo envio sem mudança em nenhum dos dois. Em seguida,
+cada instalação que aceitou, com ou sem o histórico, pede mais um envio, e
+em todas o kw\_tele responde que não há nada a enviar. O número de registros
+no backend não muda (linha~\ref{lin:val-saida-seg}), porque o que já tem
+marca de envio não sai de novo.
+
+Todo tempo guardado no backend tem granularidade de semana. Os campos
+\texttt{time\_unix\_nano}, o tempo do evento, e
+\texttt{observed\_time\_unix\_nano}, o do envio, lido quando o kw\_tele começa
+a rodar, são, em todos os registros, zero, o valor de tempo desconhecido, ou o
+instante da sua semana. O instante de recebimento, \texttt{received\_at}, que
+o backend grava (Seção~\ref{sec:impl-backend}), é sempre o instante da
+semana.
+
+A falha é provocada numa instalação que aceitou com o histórico. Ela roda mais
+duas execuções do \texttt{kw build}, que ficam pendentes, e o contêiner do
+backend é parado, com o Collector no ar. O \texttt{kw telemetry upload}
+termina então com o código de saída 5, o de envio que falhou, e as duas
+execuções continuam pendentes (linha~\ref{lin:val-saida-falha}). O Collector
+roda sem fila e sem nova tentativa (Programa~\ref{prog:collector}), então não
+guarda nada. Ele responde com erro, o kw\_tele não marca nada, e a marca de
+envio no banco do kw guarda o que falta enviar
+(Seção~\ref{sec:backend} e Figura~\ref{fig:confirmacao}). Com o backend de
+volta, o mesmo comando termina com o código 0, e nada fica pendente
+(linha~\ref{lin:val-saida-volta}). O backend passa a ter mais registros do que
+antes da falha, o total volta a ser igual ao que as instalações marcaram como
+enviado, e nenhum registro está repetido.
+
+Num passo próprio, duas instalações com histórico enviam de novo sem nenhum
+\texttt{kw telemetry upload}, uma para cada caso em que o disparador decide
+que é hora de enviar (Programa~\ref{prog:gate-tempo}). Os intervalos de tempo
+dessas duas instalações são reduzidos para a demonstração. Em cada caso, o
+comando é \texttt{kw backup -h}, que só mostra a ajuda e não grava uso, mas
+passa pelo disparador, porque a ação \texttt{backup} não está entre as que o
+passo 4 deixa de fora (Programa~\ref{prog:gate}). A demonstração espera
+terminar o envio que ele dispara. Para
+o tempo desde o último envio, uma instalação roda uma execução do
+\texttt{kw build}, que fica pendente, longe do lote de 500 eventos, e só
+depois o intervalo de envio e o tempo mínimo entre tentativas passam de um dia
+e de uma hora para um segundo. Para o lote cheio, a outra instalação tem o
+lote reduzido a três eventos e o tempo mínimo entre tentativas a um segundo,
+com o intervalo de envio no padrão de um dia, e roda três execuções do
+\texttt{kw build}.
+
+Nos dois casos, o disparador não tinha disparado o kw\_tele antes do
+\texttt{kw backup -h}, e, no do lote cheio, o intervalo de envio ainda não
+tinha passado desde o último envio. Depois dele, o envio termina com sucesso,
+nada fica pendente, e o backend guarda exatamente os registros que a instalação marcou
+como enviados. Ao fim da rodada, o backend guardava 1100 registros
+(linha~\ref{lin:val-saida-total}), de 27 instalações, as que aceitaram, de
+novo iguais aos que elas marcaram como enviados e sem repetidos. Nenhum registro
+foi para \texttt{log\_record\_raw}, a tabela à parte dos malformados. As 43
+conferências da rodada, contadas nas linhas \texttt{PASS} da saída, passaram,
+todas sobre dados simulados (linha~\ref{lin:val-saida-res}).
+
+\section{A consulta}
+\label{sec:val-consulta}
+
+Depois dos envios, a demonstração lê o backend pelas rotas de consulta da
+Seção~\ref{sec:consulta}, com pedidos HTTP feitos pelo \texttt{curl}. O
+primeiro pede os tipos de registro, e a resposta traz cada tipo com o número
+de registros e de instalações distintas (Programa~\ref{prog:val-tipos}). As
+execuções do \texttt{kw build} e das demais operações estão no tipo
+\texttt{executed}, com 518 registros, e as listas de módulos, no tipo
+\texttt{build\_modules} (linha~\ref{lin:val-tipos-bm}), com 472. Os dois vêm
+das 27 instalações que aceitaram enviar, e as três que recusaram
+(Seção~\ref{sec:val-consentimento}) não aparecem.
+
+\begin{programruledcaption}{O pedido à rota de tipos na rodada da demonstração e a resposta do
+    backend próprio, recuada para leitura \citep{kwtelemetry_repo}. Dados
+    simulados.
+    \label{prog:val-tipos}}
+\begin{lstlisting}[style=wider]
+GET /analysis/schemas
+
+{
+  "schemas": [
+    {
+      "schema": "build_modules", %*\label{lin:val-tipos-bm}*)
+      "records": 472,
+      "installs": 27
+    },
+    {
+      "schema": "executed",
+      "records": 518,
+      "installs": 27
+    },
+    {
+      "schema": "timebox",
+      "records": 110,
+      "installs": 26
+    }
+  ]
+}
+\end{lstlisting}
+\end{programruledcaption}
+
+O tipo \texttt{build\_modules} está na resposta sem ter sido declarado em
+nenhum lugar do lado do servidor. O backend não tem uma tabela por fonte
+(Seção~\ref{sec:backend}), e a rota devolve os corpos que encontra nos
+registros guardados. A fonte nova aparece, então, assim que o seu primeiro
+registro é gravado, como prevê a Seção~\ref{sec:extensibilidade}.
+
+A segunda rota recebe um tipo e devolve os seus atributos, com quantos
+registros trazem cada um. Para o \texttt{build\_modules}, a resposta tem cinco
+atributos (Programa~\ref{prog:val-atributos}). Os três que começam por
+\texttt{kw.event} estão em todos os 472 registros, como no tipo
+\texttt{executed}, e um deles, o identificador do evento, é o que liga, com a
+instalação, os registros do mesmo evento na junção
+(Seção~\ref{sec:consulta}). A contagem de módulos também está em todos, e os
+nomes dos módulos estão em 443 (linha~\ref{lin:val-atr-nomes}). Os 29
+registros sem os nomes são os da instalação que excluiu esse campo na
+Seção~\ref{sec:val-consentimento}. Os dois casos convivem na mesma resposta sem que o
+backend saiba de exclusão alguma, porque o campo excluído não sai da máquina
+do usuário.
+
+\begin{programruledcaption}{O pedido à rota de atributos do tipo \texttt{build\_modules} na
+    rodada da demonstração e a resposta do backend próprio, recuada para
+    leitura \citep{kwtelemetry_repo}. Dados simulados.
+    \label{prog:val-atributos}}
+\begin{lstlisting}[style=wider]
+GET /analysis/schema/build_modules/attributes
+
+{
+  "schema": "build_modules",
+  "attributes": [
+    {
+      "name": "kw.build_modules.module_count",
+      "records": 472
+    },
+    {
+      "name": "kw.build_modules.module_names", %*\label{lin:val-atr-nomes}*)
+      "records": 443
+    },
+    {
+      "name": "kw.event.date",
+      "records": 472
+    },
+    {
+      "name": "kw.event.id",
+      "records": 472
+    },
+    {
+      "name": "kw.event.kind",
+      "records": 472
+    }
+  ]
+}
+\end{lstlisting}
+\end{programruledcaption}
+
+A demonstração faz ainda seis consultas à terceira rota, entre elas a do
+Programa~\ref{prog:consulta}, agora sobre os dados da rodada, e nenhuma
+resposta chega ao teto de grupos (Seção~\ref{sec:impl-backend}). Em cada tipo,
+a soma dos registros dos grupos é igual ao número de registros que o backend
+guardou desse tipo. Das 472 listas de módulos, 335 são de execuções do
+\texttt{kw build} e 137 de \texttt{deploy} e \texttt{modules\_deploy}. As
+duas consultas de módulos que juntam as execuções levam o parâmetro
+\texttt{where=kw.executed.command\_label:build}, que as restringe ao
+\texttt{kw build}. A que agrupa pelo estado da execução soma as 335 listas
+dessas execuções, com um grupo de sucesso e um de falha.
+
+Na consulta das execuções por comando e semana, a duração entrou na medida em
+todos os registros, sem nenhum valor não numérico. A demonstração confere que
+o campo do identificador da instalação não aparece na resposta de tipos, na de
+atributos do \texttt{build\_modules} nem em cinco das seis consultas, entre
+elas a das listas de módulos por instalação. Todas essas conferências passaram, e as respostas das consultas agrupadas
+estão nos gráficos da Seção~\ref{sec:val-analise}.
+
+\section{A análise}
+\label{sec:val-analise}
+
+A rota de agrupamento recebe a pergunta como parâmetro
+(Seção~\ref{sec:consulta}), e por isso responde a perguntas novas sem código
+novo em nenhum componente. Na rodada, ela recebeu três perguntas de
+demonstração, e a demonstração exportou as respostas, que os gráficos desta
+seção desenham. As respostas vêm dos dados simulados, e cada gráfico é lido
+pelo que mostra do mecanismo.
+
+A primeira pergunta é quantas vezes cada comando foi executado a cada semana e
+quanto tempo levou. A consulta é a do Programa~\ref{prog:consulta}. Ela pede o
+tipo \texttt{executed}, agrupado pelo comando
+(\texttt{kw.executed.command\_label}), com a duração
+(\texttt{kw.executed.elapsed\_time\_in\_secs}) como medida e um grupo por
+semana (Figura~\ref{fig:val-comando-semana}). A resposta tem 33 grupos, de
+cinco comandos ao longo de nove semanas, de 28 de setembro a 23 de novembro de
+2026. Cada semana vem como a data da sua segunda-feira, porque o tempo chega
+com granularidade de semana, e o agrupamento por tempo funciona sobre esse
+tempo sem nenhum ajuste.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics{figuras/fig-val-comando-semana.pdf}
+  \caption{Execuções e duração média por comando e semana, na consulta que
+    agrupa as execuções pelo comando, com o tempo em granularidade de semana.
+    Cada semana é dada pela data da sua segunda-feira; no painel de baixo, a
+    escala é linear de 0 a 1\,s e logarítmica acima disso. Dados simulados (semente 42, 30
+    instalações).}
+  \label{fig:val-comando-semana}
+\end{figure}
+
+Nos dados simulados, o \texttt{kw build} passa de uma execução na primeira
+semana, de uma instalação, para 133 na última, de 27. O crescimento vem da
+entrada das instalações simuladas ao longo das semanas, porque os históricos
+são contados para trás a partir do dia da rodada (Seção~\ref{sec:val-dados}).
+As semanas recentes estão em todos eles, e a última tem ainda a execução real
+do \texttt{kw build} de cada instalação. A
+medida sai como resumo de cada grupo, com soma, média, mínimo e máximo, e
+com o número de registros em que foi contada. Nesses dados, a duração média do
+\texttt{kw build} vai de 104,0 a 636,8 segundos, conforme a semana. A resposta
+não traz os registros, mas um grupo de um registro só mostra o valor dele, e a
+falta de supressão de grupos pequenos é tratada no
+Capítulo~\ref{cap:privacidade}.
+
+A segunda pergunta é como os registros se distribuem entre as instalações. A
+consulta pede um grupo por instalação (\texttt{bucket=install}), uma vez para
+o tipo \texttt{executed} e outra para \texttt{build\_modules}
+(Figura~\ref{fig:val-registros-instalacao}). Cada instalação aparece como um
+rótulo de ordem, de \texttt{install 1} a \texttt{install 27}, numerado pela
+ordem em que o primeiro registro dela chegou ao backend, e nunca com o seu
+identificador. Nos dados simulados, cada instalação tem de 11 a 33 registros
+de execução e de 5 a 33 listas de módulos, somadas as do \texttt{kw build} e
+as do \texttt{kw deploy}, exceto a \texttt{install 27}, que
+é a que aceitou sem o histórico e tem um registro de cada tipo. O gráfico mostra, assim, que a
+distribuição entre as instalações sai da consulta sem o identificador de
+nenhuma delas. O rótulo é o
+mesmo para a mesma instalação em consultas diferentes, o que permite pôr as
+duas lado a lado no gráfico e é também um limite, tratado no
+Capítulo~\ref{cap:privacidade}.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics{figuras/fig-val-registros-instalacao.pdf}
+  \caption{Registros de execução e listas de módulos (do \texttt{kw build} e
+    do \texttt{kw deploy}) por instalação, com os rótulos de ordem da consulta. As 3 instalações que recusaram não
+    aparecem. Dados simulados (semente 42, 30 instalações).}
+  \label{fig:val-registros-instalacao}
+\end{figure}
+
+A terceira pergunta cruza as duas fontes e é a que a
+Seção~\ref{sec:consulta} deixou como exemplo, se as execuções do
+\texttt{kw build} que falham têm mais módulos que as bem-sucedidas. A contagem
+de módulos está nos registros \texttt{build\_modules}, e o resultado, nos de
+execução. A consulta pede o tipo \texttt{build\_modules}, junta a ele o tipo
+\texttt{executed} (\texttt{join=executed}), ligando os registros do mesmo
+evento, agrupa pelo resultado (\texttt{kw.executed.status}) e usa a contagem
+de módulos (\texttt{kw.build\_modules.module\_count}) como medida
+(Figura~\ref{fig:val-modulos-resultado}). O parâmetro
+\texttt{where=kw.executed.command\_label:build} restringe a junção às
+execuções do \texttt{kw build} (Seção~\ref{sec:val-consulta}). As listas que
+o \texttt{deploy} e o \texttt{modules\_deploy} gravam ao instalar o kernel
+ficam, assim, fora da resposta.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics{figuras/fig-val-modulos-resultado.pdf}
+  \caption{Execuções do \texttt{kw build} e módulos por resultado, na consulta
+    que junta a lista de módulos à execução do mesmo evento. À direita, o ponto
+    é a média e a barra vai do mínimo ao máximo. Dados simulados (semente 42,
+    30 instalações).}
+  \label{fig:val-modulos-resultado}
+\end{figure}
+
+A resposta tem um grupo de falha e um de sucesso. Nos dados simulados, 36
+execuções falharam, em 19 instalações, com 267 módulos em média, e 299
+terminaram com sucesso, em 27 instalações, com 208 em média. Nos dois grupos, a contagem vai de zero, nas execuções sem
+\texttt{.config}, a 642 na falha e 698 no sucesso. No gerador, a falha é
+sorteada sem relação com o número de módulos (Programa~\ref{prog:mock-build},
+linha~\ref{lin:mock-st}).
+
+No mecanismo, essa consulta é a validação da extensibilidade. A lista de
+módulos é a fonte nova, que exigiu mudança só no kw
+(Seção~\ref{sec:extensibilidade}), e a
+consulta a cruzou com a execução, que já existia, pela mesma rota que serve a
+qualquer tipo, com os nomes do tipo e dos atributos como parâmetros. Nem o
+kw\_tele, nem o Collector, nem o backend próprio receberam código para isso.
+Fica cumprido, assim, o que a Seção~\ref{sec:extensibilidade} deixou para este
+capítulo.
+
+\section{O custo para o kw}
+\label{sec:val-custo}
+
+O disparador de envio roda antes de todo comando do kw
+(Programa~\ref{prog:entrada}), e o tempo que ele gasta se soma ao de cada
+comando. A meta é um acréscimo abaixo de 15 milissegundos por comando
+(Seção~\ref{sec:cliente}). O acréscimo foi medido em cinco estados, cada um num caminho
+da Figura~\ref{fig:disparador}, com os passos numerados como nos
+Programas~\ref{prog:gate} e~\ref{prog:gate-tempo}:
+\begin{itemize}
+  \item O kw\_tele não está instalado, e o disparador volta no passo 2.
+  \item O consentimento é \texttt{no}, e o disparador volta no passo 3.
+  \item O consentimento foi dado e o tempo mínimo desde a última tentativa passou, mas o intervalo de envio não, e o disparador conta os pendentes no passo 7 sem disparar.
+  \item O consentimento foi dado e o tempo mínimo não passou, e o disparador volta no passo 5.
+  \item O intervalo de envio venceu, e o disparador dispara o kw\_tele no passo 6.
+\end{itemize}
+
+A base é o mesmo kw sem as linhas~\ref{lin:entrada-if}
+a~\ref{lin:entrada-fi} do Programa~\ref{prog:entrada}, que carregam e chamam o
+disparador. Cada estado e a base foram medidos com o hyperfine \citep{hyperfine_1_15_0}, em 300 execuções depois de 10 de aquecimento, com o comando
+\texttt{kw backup -{}-help}, que o passo 4 não exclui. O banco local guardava
+200 eventos pendentes, menos que um lote. A medida tem 30 rodadas, em três
+séries de 10, com a base em todas e a ordem dos estados sorteada a cada uma. No
+estado do disparo, são 20 rodadas, das duas últimas séries, com um kw\_tele
+substituto que só registra o disparo. O kw
+rodou num contêiner Docker, sem máquina virtual, num notebook com processador
+Intel Core i7-10510U e 7 GiB de memória. A máquina estava
+em uso normal, com outros programas abertos e carga média de um minuto entre
+0,28 e 2,61.
+
+O acréscimo de um estado numa rodada é a mediana do estado menos a mediana da
+base na mesma rodada. A Tabela~\ref{tab:val-custo} dá, para cada estado, a
+mediana desses acréscimos entre as rodadas, com o primeiro e o terceiro
+quartis. As medianas ficaram entre 0,96 e 8,82 milissegundos, dentro da meta, e
+a maior é a do disparo, com quartis de 4,54 e 10,40 milissegundos. A
+mediana da base ficou entre 19,93 e 42,40 milissegundos nas 30 rodadas.
+
+No disparo, o tempo medido é o que roda antes de o comando seguir, o que inclui as
+verificações, a gravação do instante do disparo, a verificação do esquema do
+banco e o início do kw\_tele em segundo plano (Programa~\ref{prog:spawn}). O
+comando não espera pelo envio, que corre desligado do terminal, e o uso de
+processador do envio logo depois do comando não foi medido. A medida cobre o
+caminho sem disputa pelo banco local. Com o banco travado por outro processo,
+a contagem do passo 7 espera até 100 milissegundos
+(Programa~\ref{prog:gate-tempo}), e, no disparo, cada chamada ao
+\texttt{sqlite3} da verificação do esquema (Programa~\ref{prog:spawn},
+linha~\ref{lin:spawn-esquema}) espera até 5 segundos.
+
+\input{figuras/tab-val-custo}
+
+A validação deixa de fora o que a demonstração não reproduz. As 30 instalações rodam numa
+só máquina, sem o volume de uma base real de usuários, e o kw\_tele, o
+Collector e o backend próprio se comunicam dentro dela, sem a latência e as
+quedas de uma rede. Na demonstração, o disparador dispara com os tempos reduzidos a
+um segundo (Seção~\ref{sec:val-envio}). Com os intervalos padrão, o disparo
+não foi rodado, e os testes do disparador conferem a decisão pelo tempo com o
+relógio fixo (Seção~\ref{sec:impl-testes} e Tabela~\ref{tab:suites-teste}).
+A medida do custo usa uma máquina e um
+comando. Esses pontos pedem um piloto com usuários que aceitem a telemetria e
+enviem a um backend próprio fora das máquinas deles.

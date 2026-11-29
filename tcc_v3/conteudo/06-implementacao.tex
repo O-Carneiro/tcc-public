@@ -259,7 +259,7 @@ o instante do envio que o aceitou. A tabela \texttt{build\_modules} tem como
 chave o identificador do evento, e a linha~\ref{lin:esq-fk} a declara chave
 estrangeira para \texttt{event}, o que faz dela uma extensão
 (Seção~\ref{sec:banco-local}), como diz o comentário de cima. O comentário fala
-de uma compilação bem-sucedida, mas o kw grava também as que falham.
+de uma execução bem-sucedida do \texttt{kw build}, mas o kw grava também as que falham.
 
 O terceiro acréscimo é um gatilho que grava o evento, a execução e os módulos
 de uma vez (Programa~\ref{prog:gatilho}). O kw não escreve nessas tabelas.
@@ -830,10 +830,10 @@ class TestExtensibility(CliCase):
 \end{lstlisting}
 \end{programruledcaption}
 
-O teste grava uma compilação com módulos pela \textit{view} do
+O teste grava uma execução do \texttt{kw build} com módulos pela \textit{view} do
 Programa~\ref{prog:gatilho}, como o kw grava (linha~\ref{lin:tst-view}), e lê
-o documento que o kw\_tele enviaria, sem enviá-lo (linha~\ref{lin:tst-dry}). A
-compilação tem de virar dois registros, um por tabela
+o documento que o kw\_tele enviaria, sem enviá-lo (linha~\ref{lin:tst-dry}). Essa
+execução tem de virar dois registros, um por tabela
 (linha~\ref{lin:tst-dois}), com o mesmo identificador de evento
 (linha~\ref{lin:tst-id}), e as colunas da tabela de módulos têm de chegar como
 atributos (linha~\ref{lin:tst-attrs}). A última linha confere a troca do

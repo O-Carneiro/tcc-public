@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+  \centering
+  \caption{Acréscimo do disparador ao tempo de um comando do kw, por estado. Para cada estado, a tabela dá a mediana, entre as
+    rodadas, da diferença para a base medida na mesma rodada, e o primeiro e o terceiro quartis. Na última linha, o tempo do comando sem o
+    disparador. Medidas feitas num notebook Linux (Intel Core i7-10510U, 7\,GiB de memória, kw num contêiner Docker) em uso normal.}
+  \label{tab:val-custo}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Estado do disparador & Rodadas & Mediana (ms) & Q1 a Q3 (ms) \\
+    \midrule
+    kw\_tele não instalado (passo 2)          & 30 & $+0{,}96$ & $-1{,}45$ a $+2{,}16$ \\
+    Consentimento \texttt{no} (passo 3)       & 30 & $+1{,}66$ & $+0{,}88$ a $+2{,}67$ \\
+    Conta os pendentes sem disparar (passo 7) & 30 & $+3{,}98$ & $+1{,}15$ a $+5{,}66$ \\
+    Dentro do tempo mínimo (passo 5)          & 30 & $+2{,}91$ & $-0{,}41$ a $+4{,}18$ \\
+    Dispara o kw\_tele                        & 20 & $+8{,}82$ & $+4{,}54$ a $+10{,}40$ \\
+    \midrule
+    Base (o comando sem o disparador)         & 30 & $24{,}37$ & $20{,}90$ a $30{,}25$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}

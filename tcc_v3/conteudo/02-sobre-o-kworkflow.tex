@@ -184,11 +184,13 @@ duas seções seguintes descrevem o que, onde e como o kw registra o uso hoje.
 \section{O registro de uso e o kw report}
 \label{sec:funcionalidades}
 
-O kw registra o próprio uso sem que o usuário precise fazer nada. Ao fim de
-cada compilação e de cada instalação, o componente correspondente chama uma
-única função, \texttt{statistics\_manager}, com o nome da operação, o momento
-em que ela começou, quanto tempo durou e se deu certo
-(Programa~\ref{prog:registro}). Hoje só \texttt{build.sh} e
+O kw registra o próprio uso sem que o usuário precise fazer nada. Cada vez
+que o \texttt{kw build} ou o \texttt{kw deploy} termina, o componente
+correspondente chama uma única função, \texttt{statistics\_manager}, com o
+nome da operação, o momento em que ela começou, quanto tempo durou e se deu
+certo (Programa~\ref{prog:registro}). O que fica gravado é uma execução do
+comando. Uma execução do \texttt{kw build}, por exemplo, é o registro de uma
+vez em que ele rodou, tenha a compilação dado certo ou não. Hoje só \texttt{build.sh} e
 \texttt{deploy.sh} fazem essa chamada, com cinco rótulos: \texttt{build},
 \texttt{deploy}, \texttt{modules\_deploy}, \texttt{list} e
 \texttt{uninstall}. O banco já prevê rótulos para todos os outros comandos,
@@ -214,7 +216,7 @@ function statistics_manager()
   local status=${4:-'success'}
   ...
 \end{lstlisting}
-  \caption{Registro de uma compilação, com as chamadas em \texttt{src/build.sh}
+  \caption{Registro de uma execução do \texttt{kw build}, com as chamadas em \texttt{src/build.sh}
     e o início da função \texttt{statistics\_manager}, em
     \texttt{src/lib/kwlib.sh} \citep{kworkflowrepo}.}
   \label{prog:registro}
@@ -225,8 +227,8 @@ agrega as execuções por dia, semana, mês ou ano e mostra, para cada
 operação, quantas vezes ela rodou e o maior, o menor e o tempo médio de
 execução (Programa~\ref{prog:report}). A coluna \enquote{Total} é o número de
 execuções. O relatório não separa sucessos de
-falhas. O estado fica guardado, mas uma compilação que falhou entra na mesma
-contagem de uma que deu certo. O mesmo comando resume ainda as sessões do
+falhas. O estado fica guardado, mas uma execução do \texttt{kw build} que
+falhou entra na mesma contagem de uma que deu certo. O mesmo comando resume ainda as sessões do
 cronômetro de foco do kw, que ficam fora do escopo deste trabalho. O
 \texttt{kw report} roda na máquina de quem gerou os dados e mostra o
 resultado só para essa pessoa.
