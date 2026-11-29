@@ -1,0 +1,216 @@
+%!TeX root=../main.tex
+
+\chapter{Próximas mudanças}
+
+\label{cap:proximas}
+
+O Capítulo~\ref{cap:validacao} mostrou que o caminho funciona inteiro com
+dados simulados. Para o uso real com o kw faltam mudanças, que este capítulo
+reúne por tipo: segurança, privacidade, manutenibilidade e integração ao kw.
+Todas mexem no mecanismo, e nenhuma muda quais dados são coletados. Para cada
+uma, o texto dá o problema, o que o protótipo faz hoje, o que muda e o custo,
+e, onde há mais de uma saída, as apresenta sem escolher.
+
+A segurança e a privacidade partem de quem vê o quê e de quem pode mentir sobre
+o quê. O que sai da máquina do usuário, a fronteira de confiança
+(Seção~\ref{sec:arquitetura}), foi consentido. Fora dela, o envio segue sem
+TLS e, quando o caminho é exposto à rede, fica visível a quem está nela. Quem
+opera o backend próprio vê tudo o que foi guardado, inclusive o identificador
+de cada instalação. Quem consulta recebe só agregados, mas as rotas não
+identificam quem pergunta. Na outra direção, o identificador da instalação e
+os valores enviados são criados no lado do cliente, e qualquer cliente pode
+inventá-los. A rede, os clientes e o acesso às rotas levam à segurança, e o que
+os dados guardados revelam, à privacidade.
+
+\section{Segurança}
+\label{sec:prox-seguranca}
+
+\textbf{Envios falsos} entram no backend próprio como os verdadeiros. O
+identificador da instalação é aleatório e criado no lado do cliente, quando o
+usuário aceita enviar (Seção~\ref{sec:mapeamento}), e o backend confere só o
+formato de cada registro, guardando à parte o que não tem forma de registro
+(Seção~\ref{sec:impl-backend}). Nada é recusado pelo conteúdo. Sem uma
+autoridade que garanta a correspondência entre entidade e identidade, um mesmo
+cliente pode apresentar vários identificadores e se passar por várias
+instalações, o chamado ataque Sybil \citep{douceur2002sybil}, e assim inflar as
+contagens de instalações e os grupos da consulta. Um cliente também pode mandar
+valores falsos, que entram nos agregados ao lado dos verdadeiros. Não há limite
+de envios por remetente, nem no Collector nem no backend. O limite de memória
+do Collector protege a carga, sem distinguir quem envia.
+
+Contra os envios falsos há quatro saídas conhecidas, cada uma com o seu custo.
+A primeira é a autenticação na coleta, com uma credencial por instalação ou por
+versão do kw, que pede distribuir e revogar credenciais. A segunda é limitar os
+envios por origem, em que uma rede inteira atrás de um mesmo endereço, como
+num NAT, conta como uma origem só. A terceira é conferir no backend a
+plausibilidade dos valores, barrando os fora de faixa ou contagens por semana
+fora do esperado. Ela pede a faixa de cada campo, que é decisão de quem conduz a
+pesquisa. A quarta é detectar desvios nos agregados. Uma credencial por
+instalação liga os envios dela a quem recebeu a credencial, o oposto do que o
+identificador aleatório busca. Barrar instalações falsas e manter as
+verdadeiras anônimas puxam, então, em sentidos opostos. A escolha entre as
+saídas fica para quem levar o mecanismo ao uso real.
+
+O \textbf{transporte} não é cifrado. O kw\_tele envia ao Collector, e o Collector ao backend próprio, por HTTP sem TLS. Por padrão, as
+portas ficam ligadas só ao endereço local da máquina
+(Seção~\ref{sec:impl-backend}). Com o caminho exposto à rede, quem está nela lê
+o envio e pode alterá-lo. A mudança é ligar o TLS nos dois trechos. O Collector
+já traz a configuração de TLS para receptores e exportadores, inclusive o TLS
+mútuo, em que o cliente também apresenta um certificado, uma forma de
+autenticação na coleta \citep{otel_configtls_v0_121_0}. O
+backend próprio passa a servir HTTPS, ele mesmo ou por um proxy à frente dele.
+No lado do cliente, o kw\_tele já aceita um endereço \texttt{https} e verifica
+o certificado e o nome do host. Trocar o \texttt{endpoint} na configuração do
+kw (Programa~\ref{prog:config}) muda o endereço aceito, e o kw pergunta o
+consentimento de novo. Um certificado de autoridade privada ou autoassinado, ou
+um certificado do cliente, pede uma opção nova no kw\_tele. O custo
+é emitir e renovar os certificados.
+
+O \textbf{acesso às consultas} é livre. Quem alcança a porta do
+backend próprio consulta tudo o que as rotas devolvem
+(Seção~\ref{sec:consulta}). A entrada fica na mesma porta, e quem a alcança
+envia direto ao backend, sem passar pelo Collector. A mudança é autenticar as
+rotas de consulta e deixar a entrada só na rede interna dos contêineres, onde
+só o Collector a alcança. Com a entrada exposta, uma autenticação na coleta
+feita no Collector pode ser contornada. No backend, a autenticação entra na
+aplicação ou num proxy à frente dela. Na coleta, o Collector a faz por
+extensões, como as de token, de usuário e senha e de OpenID Connect
+\citep{otel_bearertokenauth_v0_121_0,otel_basicauth_v0_121_0,otel_oidcauth_v0_121_0}.
+Essas extensões estão em estágio beta e ficam fora da distribuição principal,
+que o protótipo usa \citep{otelcol_releases_manifest_0_121_0}, e dentro da
+\textit{contrib}. Usá-las pede trocar de
+distribuição ou montar uma própria. A isso se soma gerir as credenciais de quem
+pesquisa. Saber quem consulta é também a base do registro de acesso da
+Seção~\ref{sec:prox-privacidade}.
+
+\section{Privacidade}
+\label{sec:prox-privacidade}
+
+\textbf{Quem consulta} os dados não fica registrado. O único rastro é o
+\textit{log} de acesso do backend próprio, que escreve na saída do contêiner,
+a cada requisição, o endereço e a porta de quem conectou, a rota com os
+parâmetros e o resultado, sem prazo de retenção definido. É um endereço, e não
+uma identidade. A mudança é um registro de acesso das consultas, com quem
+consultou, quando, que rota e com que parâmetros, sobre a autenticação da
+Seção~\ref{sec:prox-seguranca}, e o \textit{log} de acesso desligado ou com
+prazo de retenção. O registro de acesso é, ele mesmo, um dado a guardar e
+proteger.
+
+A \textbf{ligação com dados públicos} está por trás do aviso do popcon de que
+nenhum envio é completamente anônimo (Seção~\ref{sec:precedentes}) e do
+anonimato dos eventos quando o backend reunir os de muitas instalações
+(Seção~\ref{sec:limites-otel}). Em dados esparsos, pouca informação externa
+basta para reidentificar um registro. Nas avaliações de filmes da Netflix, duas
+avaliações com a data aproximada bastaram para identificar o registro de cerca
+de dois terços dos assinantes \citep{narayanan2008robust}. Na leitura deste
+trabalho, como a atividade de quem desenvolve o kernel é em boa parte pública e
+datada (Seção~\ref{sec:modelo-kernel}), uma instalação com um padrão raro, como
+um conjunto incomum de módulos, pode ser ligada a uma pessoa mesmo sem
+identificador. Como essa atividade já é pública, suprimir na consulta os grupos com poucos registros
+protegeria pouco. A granularidade de semana e a exclusão de campos reduzem esse
+risco sem eliminá-lo, e que dado vale o risco é decisão de quem conduz a
+pesquisa.
+
+\textbf{O que fica guardado} no backend próprio não tem prazo de retenção nem
+rota de exclusão. O opt-out interrompe os envios seguintes, e o que já foi
+enviado fica. O identificador da instalação é guardado como chegou, e a tabela
+dos registros malformados guarda o que chegou como chegou, com o tempo sem a
+granularidade de semana. A mudança é um prazo de retenção e uma rota de
+exclusão por instalação, que um comando do kw possa chamar no opt-out. A tabela
+dos malformados ganha a mesma redução do tempo, ou é descartada depois de um
+prazo. Uma opção para o identificador é guardar, no lugar dele, um resumo com
+uma chave que só o backend conhece, o que mantém a junção e a contagem por
+instalação.
+
+O custo da rota de exclusão é provar que o pedido vem da própria instalação
+(Seção~\ref{sec:prox-seguranca}). A LGPD não se aplica ao tratamento para fins
+exclusivamente acadêmicos, ressalvados os arts.~7º e~11 (art.~4º, II, b), e se
+o uso real se enquadra nisso é questão em aberto. Fora dessa hipótese, se os
+registros forem dados pessoais, a lei prevê que o controlador mantenha registro
+das operações de tratamento que realizar (art.~37) e, para os dados tratados
+com consentimento, o direito do titular de pedir a eliminação deles,
+ressalvadas as hipóteses do art.~16, entre elas a conservação para estudo por
+órgão de pesquisa (art.~18, VI) \citep{brasil2018lgpd}.
+
+A \textbf{exclusão de campos} é uma lista do que não sai. Uma chave listada em
+\texttt{exclude\_fields} vale para o atributo que a tiver, exista ele ou não
+(Seção~\ref{sec:extensibilidade}), mas o usuário só lista o que conhece, e uma
+fonte nova que o kw passe a gravar sai inteira até ele listar os campos dela. O
+kw pode perguntar de novo quando aparece uma fonte nova, ou o consentimento
+pode ser dado por fonte, além do geral. O custo é mais perguntas no terminal
+(Seção~\ref{sec:cliente}).
+
+\section{Manutenibilidade}
+\label{sec:prox-manutencao}
+
+Os \textbf{testes} conferem o mesmo comportamento em mais de um nível
+(Seção~\ref{sec:impl-testes}). A granularidade de semana, por exemplo, é
+testada no kw\_tele na parte que a aplica e pela linha de comando, e parte da
+demonstração repete os testes de unidade. Com a sobreposição, as suítes
+provavelmente podem ser reduzidas a um teste por papel, que confere a estrutura
+inteira de uma vez, e a demonstração, ao que só ela mostra, o consentimento, a
+exclusão de campos e o envio (Seções~\ref{sec:val-consentimento}
+e~\ref{sec:val-envio}). O custo é baixo e fica nos arquivos de teste, mas a
+rede que pega um erro numa refatoração diminui, e o corte se limita à repetição
+de fato. Dois passos menores vêm junto. As conferências de repetidos da
+demonstração olham a tabela do backend, que já descarta repetidos, e passariam
+mesmo com um envio duplo. Elas passam a comparar o que o kw\_tele enviou com o
+que o backend recebeu. Alguns testes do kw\_tele esperam os tempos limite
+reais, e passam a trocá-los por valores curtos.
+
+\textbf{Regras escritas duas vezes} aparecem dentro de um mesmo componente. No
+kw\_tele, a regra de quais chaves saem, como a de que a hora do evento não
+sai, está tanto no que o \texttt{kw telemetry info}
+(Tabela~\ref{tab:comandos-telemetria}) mostra ao usuário quanto no que é
+enviado. Hoje as duas concordam, mas mudar uma sem a outra faz o usuário ver
+uma lista diferente da que sai. Com a regra num lugar só, uma coluna nova que
+deva ser omitida ou protegida é editada uma vez. Há casos do mesmo tipo no
+patch do kw, no bloco que monta o ambiente passado ao kw\_tele, e no backend,
+na validação de inteiros. O backend tem ainda um parâmetro que toda chamada
+passa com o mesmo valor. A mudança é uma função por regra, e o parâmetro sai.
+O custo é pequeno, e os testes que já existem cobrem a mudança.
+
+\section{Integração ao kw}
+\label{sec:prox-integracao}
+
+A \textbf{proposta ao kw} ainda não foi feita (Seção~\ref{sec:impl-kw}). As
+mudanças estão em commits de trabalho em andamento, sobre uma base antiga, e o
+kw já mudou depois dela arquivos que a branch altera. O primeiro passo é
+atualizar as mudanças sobre a base atual. O segundo é dividi-las em
+\textit{patches} por parte, como o esquema, o disparador, o comando
+\texttt{kw telemetry}, a instalação, a documentação e os testes, e propô-los
+como o kw recebe contribuições, por \textit{pull request} na branch
+\texttt{unstable} (Seção~\ref{sec:kw-o-que-e}).
+
+O \textbf{esquema} do banco do kw muda sem migração. Nos bancos já instalados,
+os acréscimos da telemetria entram em tempo de execução, pela verificação do
+esquema (Seção~\ref{sec:impl-kw}). As três mudanças que a
+Seção~\ref{sec:banco-local} deixou como proposta, a coluna com o instante do
+evento em UTC, o identificador que não se reaproveita e a versão do esquema com
+guarda de migração, entram aqui como passos do \textit{patch}, com a guarda
+antes da recriação da tabela de eventos.
+
+A \textbf{instalação} faz o kw depender do Python para rodar, e não só para a
+documentação, e traz um download. O \texttt{setup.sh} baixa o kw\_tele de um
+release do kw\_telemetry, repositório pessoal deste trabalho, e não confere o
+\textit{checksum} do arquivo (Seção~\ref{sec:impl-kw}). Quem controla esse
+release troca o programa que roda na máquina do usuário, e a instalação baixa
+sempre o último. A mudança é um release mantido pelo projeto kw, com versão
+fixa e \textit{checksum} conferido na instalação, ou o kw\_tele empacotado com
+o próprio kw.
+
+A \textbf{desinstalação} do kw deixa o estado da telemetria para trás. As duas
+formas de remover o kw que o \texttt{setup.sh} oferece levam o kw\_tele e a
+configuração da telemetria, com o consentimento e o identificador da
+instalação, mas não o diretório de estado da telemetria. Esse diretório guarda os
+instantes do último disparo, da última tentativa e do último envio, a contagem de falhas e o
+último resultado, sem dado de evento. A mudança, de custo pequeno, é a remoção do kw levar
+também esse diretório.
+
+A \textbf{operação do backend} traz a responsabilidade pelos dados. Quem
+operar o Collector e o backend próprio no uso real fica com os registros
+enviados e responde pela governança deles, ou seja, pela guarda, pelo prazo de
+retenção, pelo acesso e pela exclusão (Seção~\ref{sec:prox-privacidade}), e
+emite as credenciais de coleta e de consulta (Seção~\ref{sec:prox-seguranca}).
+O endereço padrão da configuração (Programa~\ref{prog:config}), hoje o da
+própria máquina, passa a ser o do Collector de quem operar.

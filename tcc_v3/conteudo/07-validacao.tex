@@ -260,7 +260,7 @@ das 27 instalações que aceitaram enviar, e as três que recusaram
 (Seção~\ref{sec:val-consentimento}) não aparecem.
 
 \begin{programruledcaption}{O pedido à rota de tipos na rodada da demonstração e a resposta do
-    backend próprio, recuada para leitura \citep{kwtelemetry_repo}. Dados
+    backend próprio, formatada para leitura \citep{kwtelemetry_repo}. Dados
     simulados.
     \label{prog:val-tipos}}
 \begin{lstlisting}[style=wider]
@@ -308,7 +308,7 @@ backend saiba de exclusão alguma, porque o campo excluído não sai da máquina
 do usuário.
 
 \begin{programruledcaption}{O pedido à rota de atributos do tipo \texttt{build\_modules} na
-    rodada da demonstração e a resposta do backend próprio, recuada para
+    rodada da demonstração e a resposta do backend próprio, formatada para
     leitura \citep{kwtelemetry_repo}. Dados simulados.
     \label{prog:val-atributos}}
 \begin{lstlisting}[style=wider]
@@ -402,8 +402,8 @@ medida sai como resumo de cada grupo, com soma, média, mínimo e máximo, e
 com o número de registros em que foi contada. Nesses dados, a duração média do
 \texttt{kw build} vai de 104,0 a 636,8 segundos, conforme a semana. A resposta
 não traz os registros, mas um grupo de um registro só mostra o valor dele, e a
-falta de supressão de grupos pequenos é tratada no
-Capítulo~\ref{cap:privacidade}.
+falta de supressão de grupos pequenos é tratada na
+Seção~\ref{sec:prox-privacidade}.
 
 A segunda pergunta é como os registros se distribuem entre as instalações. A
 consulta pede um grupo por instalação (\texttt{bucket=install}), uma vez para
@@ -418,8 +418,7 @@ as do \texttt{kw deploy}, exceto a \texttt{install 27}, que
 distribuição entre as instalações sai da consulta sem o identificador de
 nenhuma delas. O rótulo é o
 mesmo para a mesma instalação em consultas diferentes, o que permite pôr as
-duas lado a lado no gráfico e é também um limite, tratado no
-Capítulo~\ref{cap:privacidade}.
+duas lado a lado no gráfico.
 
 \begin{figure}[!ht]
   \centering
@@ -454,9 +453,7 @@ ficam, assim, fora da resposta.
   \label{fig:val-modulos-resultado}
 \end{figure}
 
-A resposta tem um grupo de falha e um de sucesso. Nos dados simulados, 36
-execuções falharam, em 19 instalações, com 267 módulos em média, e 299
-terminaram com sucesso, em 27 instalações, com 208 em média. Nos dois grupos, a contagem vai de zero, nas execuções sem
+A resposta tem um grupo de falha e um de sucesso. Nos dois grupos, a contagem vai de zero, nas execuções sem
 \texttt{.config}, a 642 na falha e 698 no sucesso. No gerador, a falha é
 sorteada sem relação com o número de módulos (Programa~\ref{prog:mock-build},
 linha~\ref{lin:mock-st}).

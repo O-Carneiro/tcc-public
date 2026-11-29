@@ -65,9 +65,11 @@ Por isso, a privacidade é aplicada no cliente, antes de o dado sair da
 máquina: o opt-in, a exclusão dos campos que o usuário escolher, a granularidade
 de semana do tempo e o identificador aleatório de cada instalação. O Collector
 não filtra nada por campo e supõe que o que chega foi consentido. O backend
-reduz de novo a granularidade do tempo no que recebe, para que a regra valha
-também contra um cliente antigo ou de outra origem. Os detalhes de cada
-mecanismo estão no Capítulo~\ref{cap:privacidade}.
+reduz de novo a granularidade do tempo nos registros que guarda, para que a
+regra valha também contra um cliente antigo ou de outra origem. A entrada
+malformada, guardada à parte como chegou, fica fora dessa redução
+(Seção~\ref{sec:prox-privacidade}). Os detalhes de cada
+mecanismo estão nas Seções~\ref{sec:impl-kw} a~\ref{sec:impl-backend}.
 
 As duas pontas têm bancos separados. O do kw segue o esquema do kw; o do
 backend é genérico e não sabe nada sobre o kw, porque guarda os atributos que
@@ -174,8 +176,8 @@ O consentimento é opt-in, e o padrão é não enviar nada. O usuário responde 
 uma pergunta no terminal, na qual também decide se os eventos gravados antes
 da resposta vão junto, pode excluir campos do envio e pode mudar de ideia a
 qualquer momento. Tudo isso é aplicado no cliente
-(Seção~\ref{sec:arquitetura}), e as respostas possíveis e o que cada uma faz
-estão no Capítulo~\ref{cap:privacidade}. O único momento em que o disparador espera o usuário é a pergunta de
+(Seção~\ref{sec:arquitetura}), e cada resposta possível equivale a um comando
+da Tabela~\ref{tab:comandos-telemetria}. O único momento em que o disparador espera o usuário é a pergunta de
 consentimento, e só quando há um terminal para respondê-la; as demais
 verificações são consultas locais curtas; em todos os casos, ele termina deixando o comando
 seguir, e um problema na telemetria nunca impede um comando do kw de rodar.
@@ -291,9 +293,8 @@ kw, a data e a hora do evento estão em texto, no horário local e sem fuso. No
 registro, o tempo vai com granularidade de semana. O campo do tempo do evento
 leva o instante da semana em que ele ocorreu, um mesmo instante para toda a
 semana, e o atributo da data passa a ser a segunda-feira daquela semana. A
-hora não sai, e a marca de envio também não. O motivo é que o horário de
-trabalho do usuário não sai da máquina (Capítulo~\ref{cap:privacidade}). A
-redução não é configurável, e, quando a data guardada não é legível, o tempo
+hora e a marca de envio não saem, e com elas fica na máquina o horário de
+trabalho do usuário. A redução não é configurável, e, quando a data guardada não é legível, o tempo
 sai como desconhecido e a data não é enviada. O modelo de \textit{logs} prevê
 nesse campo o instante em que o evento ocorreu \citep{otel_logs_data_model};
 levar o instante da semana é um desvio deliberado, e um evento perto da virada
@@ -308,7 +309,7 @@ estáveis \citep{otel_semconv_resource_v1_45_0}. O identificador da instalação
 aleatório, criado quando o usuário aceita enviar, como as convenções
 recomendam \citep{otel_semconv_registry_service_v1_45_0}; ele serve para contar
 instalações e separar os repetidos de cada uma, sem relação com o usuário ou a
-máquina (Capítulo~\ref{cap:privacidade}). O cliente se identifica como
+máquina. O cliente se identifica como
 kw\_tele, e não pelo nome que as convenções reservam ao SDK oficial
 \citep{otel_semconv_resource_v1_45_0}. Cada registro leva também o momento do
 envio, como momento da observação, igualmente com granularidade de semana. O documento segue por HTTP, com corpo JSON, para o Collector
@@ -410,7 +411,8 @@ contando à parte os que não são.
   \label{fig:esquema-backend}
 \end{figure}
 
-Em seguida, o backend reduz de novo a granularidade do tempo à semana, para
+Em seguida, o backend reduz de novo a granularidade do tempo à semana nos
+registros que guarda, para
 que a regra valha também contra um cliente antigo ou de outra origem
 (Seção~\ref{sec:mapeamento}); o Collector, como vem, não altera o tempo, e por
 isso a regra fica no backend. É a única regra por campo aplicada no Collector
@@ -482,8 +484,7 @@ que o primeiro registro dele é gravado, e os seus atributos, na segunda
 A terceira rota recebe um tipo e agrupa os seus registros pelos atributos
 pedidos; se pedido, também resume uma medida numérica, como a duração de uma
 execução. Os grupos podem ainda ser separados por semana, a granularidade com
-que o tempo chega, e por instalação. A instalação aparece como um rótulo de ordem, e não com o seu identificador; o
-risco desse rótulo está no Capítulo~\ref{cap:privacidade}. Antes
+que o tempo chega, e por instalação. A instalação aparece como um rótulo de ordem, e não com o seu identificador. Antes
 de agrupar, a consulta pode restringir os registros a um valor de atributo e a
 um intervalo de semanas. Cada grupo traz o número de registros e o número de
 instalações distintas. Os valores são agrupados como texto, e a medida só é
@@ -506,9 +507,9 @@ nem o identificador real de uma instalação, e os registros brutos ficam com
 quem opera o backend. Ela também não traz painel nem gráfico. A resposta é um documento JSON, para
 ser lida por um programa ou levada a uma ferramenta de análise, que também
 poderia ler o mesmo banco SQLite; na leitura deste trabalho, é o mínimo para
-responder a uma pergunta sem escrever código para ela. A falta de supressão de
-grupos pequenos e de autenticação nas rotas são limites tratados no
-Capítulo~\ref{cap:privacidade}, e a consulta sobre dados de várias
+responder a uma pergunta sem escrever código para ela. A falta de autenticação
+nas rotas e a de supressão de grupos pequenos são limites tratados nas
+Seções~\ref{sec:prox-seguranca} e~\ref{sec:prox-privacidade}, respectivamente, e a consulta sobre dados de várias
 instalações é mostrada no Capítulo~\ref{cap:validacao}. A mesma consulta serve
 a qualquer fonte que chegue pelo caminho (Seção~\ref{sec:extensibilidade}).
 
@@ -540,8 +541,8 @@ parâmetro (Seção~\ref{sec:consulta}). Nenhum componente depois do kw conhece
 fonte alguma, e por isso não há nada a registrar quando uma fonte aparece. A
 privacidade acompanha o dado novo do mesmo modo. A exclusão de campos é uma
 lista de chaves de atributo, e uma chave listada vale para o atributo que a
-tiver, exista ele ou não no momento em que o usuário a configurou
-(Capítulo~\ref{cap:privacidade}). Esse é o critério de extensibilidade da
+tiver, exista ele ou não no momento em que o usuário a configurou.
+Esse é o critério de extensibilidade da
 Seção~\ref{sec:criterios} visto pelo lado do design, e é o que o sexto objetivo
 deste trabalho pede (Seção~\ref{sec:objetivos}).
 
