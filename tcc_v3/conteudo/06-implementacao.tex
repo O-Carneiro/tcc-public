@@ -23,8 +23,8 @@ backend, e termina nos testes.
 
 A telemetria entra no kw pela função \texttt{kw}, no script de mesmo nome na
 raiz do repositório, que recebe todo comando que o usuário digita
-(Programa~\ref{prog:entrada}). A branch acrescenta ao kw cerca de 3,6 mil linhas
-em 30 arquivos, das quais 2,7 mil são testes; do resto, a maior parte é o
+(Programa~\ref{prog:entrada}). A branch acrescenta ao kw cerca de 3,8 mil linhas
+em 30 arquivos, das quais 2,9 mil são testes; do resto, a maior parte é o
 disparador, \texttt{src/lib/telemetry.sh}, e o comando \texttt{kw telemetry},
 \texttt{src/telemetry.sh}.
 
@@ -190,23 +190,21 @@ function telemetry_spawn_upload()
   command -v setsid > /dev/null 2>&1 || return 0 %*\label{lin:spawn-setsid}*)
   command -v timeout > /dev/null 2>&1 || return 0
 
-  printf '%s\n' "$now" 2> /dev/null \
-    > "$TELEMETRY_SPAWN" || return 0 %*\label{lin:spawn-marca}*)
+  printf '%s\n' "$now" 2> /dev/null > "$TELEMETRY_SPAWN" || return 0 %*\label{lin:spawn-marca}*)
 
-  telemetry_ensure_schema %*\label{lin:spawn-esquema}*)
-
-  telemetry_read_version
-
+  # [...]
   (
+    trap '' HUP %*\label{lin:spawn-hup}*)
+    telemetry_ensure_schema %*\label{lin:spawn-esquema}*)
+    telemetry_read_version
     KW_DATA_DIR="${TELEMETRY_DB%/*}" %*\label{lin:spawn-env}*)
     KW_STATE_DIR="${TELEMETRY_STATE%/*}"
     KW_VERSION="$TELEMETRY_VERSION"
     # [...]
     export KW_DATA_DIR KW_STATE_DIR KW_TELE_CONFIG="$TELEMETRY_CONFIG" \
       KW_VERSION %*\label{lin:spawn-export}*)
-    exec setsid timeout 90 kw_tele upload \
-      < /dev/null > /dev/null 2>&1 & %*\label{lin:spawn-exec}*)
-  )
+    exec setsid timeout 90 kw_tele upload %*\label{lin:spawn-exec}*)
+  ) < /dev/null > /dev/null 2>&1 & %*\label{lin:spawn-fundo}*)
 }
 \end{lstlisting}
 \end{programruledcaption}
@@ -215,17 +213,22 @@ Sem \texttt{setsid} ou \texttt{timeout} na máquina, a função volta sem
 disparar, e o comando segue (linha~\ref{lin:spawn-setsid} e a seguinte). A
 linha~\ref{lin:spawn-marca} grava primeiro o instante do disparo, para que um
 kw\_tele que nem chegue a rodar não seja disparado de novo antes do tempo
-mínimo. A linha~\ref{lin:spawn-esquema} verifica o esquema do banco. Ela acrescenta
-a coluna de marca de envio e o índice dos pendentes, se faltarem, e reaplica o
-arquivo de esquema se a \textit{view} da extensão faltar. Cada chamada ao
-\texttt{sqlite3} dessa verificação espera até 5 segundos pelo banco ocupado
-(\texttt{.timeout 5000}). As
+mínimo. Depois, a função cria um processo filho em segundo plano, sem entrada
+nem saída (linha~\ref{lin:spawn-fundo}), e volta sem chamar o
+\texttt{sqlite3}. O comando do kw segue sem esperar pelo filho, que ignora o
+\texttt{SIGHUP}, o sinal do fechamento do terminal, até sair da sessão do terminal (linha~\ref{lin:spawn-hup}).
+
+No filho, a linha~\ref{lin:spawn-esquema} verifica o esquema do banco. Ela
+acrescenta a coluna de marca de envio e o índice dos pendentes, se faltarem, e
+reaplica o arquivo de esquema se a \textit{view} da extensão faltar. Cada
+chamada ao \texttt{sqlite3} dessa verificação espera até 5 segundos pelo banco
+ocupado (\texttt{.timeout 5000}). As
 linhas~\ref{lin:spawn-env} a~\ref{lin:spawn-export} passam ao kw\_tele, por
 variáveis de ambiente, os diretórios do banco e do estado, o caminho da
-configuração e a versão do kw. A linha~\ref{lin:spawn-exec} inicia o kw\_tele numa sessão
-própria, fora do terminal (\texttt{setsid}), com prazo de 90 segundos
-(\texttt{timeout 90}), sem entrada nem saída e em segundo plano
-(\texttt{\&}), e o comando do kw não espera por ele.
+configuração e a versão do kw, lida na linha anterior. A
+linha~\ref{lin:spawn-exec} troca o filho pelo kw\_tele, numa sessão própria,
+fora do terminal (\texttt{setsid}), com prazo de 90 segundos
+(\texttt{timeout 90}).
 
 No banco, o arquivo do esquema, \texttt{database/kwdb.sql}, ganhou três
 acréscimos. Os dois primeiros estão no Programa~\ref{prog:esquema}: a coluna de
@@ -310,7 +313,8 @@ dentro do mesmo gatilho, esse é o identificador do evento que acabou de ser
 criado, coisa que uma segunda chamada ao \texttt{sqlite3} não saberia. As
 subconsultas omitidas trocam o nome do comando e o do estado pelos seus
 identificadores. Nos bancos que já existiam, a verificação do esquema do
-Programa~\ref{prog:spawn} cuida dos três acréscimos. O
+Programa~\ref{prog:spawn}, que roda no processo filho antes do kw\_tele, cuida
+dos três acréscimos. O
 \texttt{database/pre\_cmd.sql}, lido antes de cada consulta do kw, ganhou um
 \texttt{.timeout 5000}, e os comandos do kw esperam até 5 segundos pelo banco
 ocupado, em vez de falhar enquanto o kw\_tele marca linhas.

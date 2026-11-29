@@ -472,7 +472,7 @@ capítulo.
 
 O disparador de envio roda antes de todo comando do kw
 (Programa~\ref{prog:entrada}), e o tempo que ele gasta se soma ao de cada
-comando. A meta é um acréscimo abaixo de 15 milissegundos por comando
+comando. A meta é um acréscimo abaixo de 5 milissegundos por comando
 (Seção~\ref{sec:cliente}). O acréscimo foi medido em cinco estados, cada um num caminho
 da Figura~\ref{fig:disparador}, com os passos numerados como nos
 Programas~\ref{prog:gate} e~\ref{prog:gate-tempo}:
@@ -488,32 +488,32 @@ A base é o mesmo kw sem as linhas~\ref{lin:entrada-if}
 a~\ref{lin:entrada-fi} do Programa~\ref{prog:entrada}, que carregam e chamam o
 disparador. Cada estado e a base foram medidos com o hyperfine \citep{hyperfine_1_15_0}, em 300 execuções depois de 10 de aquecimento, com o comando
 \texttt{kw backup -{}-help}, que o passo 4 não exclui. O banco local guardava
-200 eventos pendentes, menos que um lote. A medida tem 30 rodadas, em três
-séries de 10, com a base em todas e a ordem dos estados sorteada a cada uma. No
-estado do disparo, são 20 rodadas, das duas últimas séries, com um kw\_tele
-substituto que só registra o disparo. O kw
+200 eventos pendentes, menos que um lote. A medida tem 10 rodadas, com a base
+em todas e a ordem dos estados sorteada a cada uma. No estado do disparo, um
+kw\_tele substituto só registra o disparo. O kw
 rodou num contêiner Docker, sem máquina virtual, num notebook com processador
 Intel Core i7-10510U e 7 GiB de memória. A máquina estava
 em uso normal, com outros programas abertos e carga média de um minuto entre
-0,28 e 2,61.
+0,79 e 1,79.
 
 O acréscimo de um estado numa rodada é a mediana do estado menos a mediana da
 base na mesma rodada. A Tabela~\ref{tab:val-custo} dá, para cada estado, a
 mediana desses acréscimos entre as rodadas, com o primeiro e o terceiro
-quartis. As medianas ficaram entre 0,96 e 8,82 milissegundos, dentro da meta, e
-a maior é a do disparo, com quartis de 4,54 e 10,40 milissegundos. A
-mediana da base ficou entre 19,93 e 42,40 milissegundos nas 30 rodadas.
+quartis. As medianas ficaram entre 1,12 e 3,75 milissegundos, dentro da meta.
+A maior é a da contagem dos pendentes no passo 7, com quartis de 3,67 e 3,89
+milissegundos, e a do disparo é de 3,47 milissegundos, com quartis de 3,38 e
+3,53. A mediana da base, rodada a rodada, ficou entre 17,92 e 21,26
+milissegundos.
 
 No disparo, o tempo medido é o que roda antes de o comando seguir, o que inclui as
-verificações, a gravação do instante do disparo, a verificação do esquema do
-banco e o início do kw\_tele em segundo plano (Programa~\ref{prog:spawn}). O
-comando não espera pelo envio, que corre desligado do terminal, e o uso de
-processador do envio logo depois do comando não foi medido. A medida cobre o
-caminho sem disputa pelo banco local. Com o banco travado por outro processo,
-a contagem do passo 7 espera até 100 milissegundos
-(Programa~\ref{prog:gate-tempo}), e, no disparo, cada chamada ao
-\texttt{sqlite3} da verificação do esquema (Programa~\ref{prog:spawn},
-linha~\ref{lin:spawn-esquema}) espera até 5 segundos.
+verificações, a gravação do instante do disparo e a criação do processo em
+segundo plano (Programa~\ref{prog:spawn}). A verificação do esquema do banco e
+o envio correm nesse processo, desligado do terminal, e o comando não espera
+por eles. O uso de processador desse processo logo depois do comando não foi
+medido. A medida cobre o caminho sem disputa pelo banco local. Com o banco
+travado por outro processo, a contagem do passo 7 espera até 100
+milissegundos (Programa~\ref{prog:gate-tempo}). No disparo, o comando não
+abre o banco (Programa~\ref{prog:spawn}, linha~\ref{lin:spawn-esquema}).
 
 \input{figuras/tab-val-custo}
 
