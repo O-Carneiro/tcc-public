@@ -1,0 +1,50 @@
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    every node/.style={align=center, font=\small},
+    peca/.style={draw=posternavy, line width=1.6pt, rounded corners=4mm, minimum width=4.2cm,
+                 minimum height=2.7cm, inner sep=2pt, fill=white, text width=4.0cm,
+                 execute at begin node={\setlength{\baselineskip}{1.0em}}},
+    dado/.style={peca, line width=3pt, fill=posterpale, minimum height=2.2cm},
+    lado/.style={draw=posterblue, line width=1.6pt, dash pattern=on 10pt off 6pt, rounded corners=6mm,
+                 inner xsep=0.45cm, inner ysep=0.5cm},
+    rotulo/.style={font=\footnotesize\bfseries, text=posternavy, fill=white, inner sep=3pt},
+    seta/.style={-{Latex[length=5mm, width=3.6mm]}, line width=1.8pt, draw=posternavy},
+    volta/.style={seta, draw=posterblue, dash pattern=on 2.5pt off 3.5pt},
+    nota/.style={font=\footnotesize, inner sep=3pt},
+  ]
+  \node[peca, minimum width=3.2cm, text width=3.0cm] (kw) at (1.6, 0) {kw\\{\footnotesize (Bash)}};
+  \node[peca, minimum width=4.0cm, text width=3.8cm] (disp) at (7.5, 0) {disparador\\de envio};
+  \node[peca, minimum width=4.8cm, text width=4.6cm] (tele) at (14.5, 0) {kw\_tele\\{\footnotesize (Python, em\\segundo plano)}};
+  \node[dado, minimum width=4.0cm, text width=3.8cm] (db) at (7.5, -3.9) {base local\\do kw};
+
+  \node[peca, minimum width=5.4cm, text width=5.2cm] (col) at (28.0, 0) {Collector\\{\footnotesize (só configurado)}};
+  \node[peca, line width=3pt, minimum width=3.8cm, text width=3.6cm] (back) at (34.2, 0) {backend\\próprio};
+  \node[dado, minimum width=3.8cm, text width=3.6cm] (sql) at (34.2, -3.9) {banco\\SQLite};
+  \node[peca, minimum width=3.4cm, text width=3.2cm] (usu) at (41.0, 0) {usuário};
+
+  \node[lado, fit=(kw)(disp)(tele)(db)] (cli) {};
+  \node[lado, fit=(col)(back)(sql)(usu)] (srv) {};
+  \node[rotulo, anchor=west] at ([xshift=0.8cm]cli.north west) {lado do cliente};
+  \node[rotulo, anchor=west] at ([xshift=0.8cm]srv.north west) {lado do servidor};
+
+  \path (cli.east) -- coordinate[pos=0.62] (fx) (srv.west);  % à direita do meio (Octávio, 2026-11-30), para o rótulo da confirmação caber fora da faixa
+  \draw[posternavy, line width=4pt] ([yshift=0.4cm]fx |- srv.north) -- ([yshift=-0.2cm]fx |- srv.south);
+  \node[nota, anchor=north] at ([yshift=-0.2cm]fx |- srv.south) {fronteira de confiança};
+
+  \draw[seta] (kw) -- node[nota, above] {roda} (disp);
+  \draw[seta] (disp) -- node[nota, above] {dispara} (tele);
+  \draw[seta] (kw.south) |- node[nota, above, pos=0.75] {grava} (db.west);
+  \draw[seta] (tele.south) |- node[nota, above, pos=0.75] {lê e marca} (db.east);
+
+  \coordinate (ida) at ([yshift=0.4cm]tele.east);
+  \coordinate (vem) at ([yshift=-0.4cm]tele.east);
+  \draw[seta] (ida) -- (ida -| col.west);
+  \path (ida -| cli.east) -- node[nota, above] {OTLP} (ida -| fx);
+  \draw[seta] ([yshift=0.4cm]col.east) -- ([yshift=0.4cm]back.west);
+  \draw[volta] ([yshift=-0.4cm]back.west) -- ([yshift=-0.4cm]col.east);
+  \draw[volta] (vem -| col.west) -- (vem);
+  \path (vem -| cli.east) -- node[nota, below, text=posterblue] {confirmação} (vem -| fx);
+
+  \draw[seta] (back) -- node[nota, right=0.25cm] {grava e lê} (sql);
+  \draw[seta] (usu) -- node[nota, above=0.3cm, midway] {consulta} (back);
+\end{tikzpicture}%

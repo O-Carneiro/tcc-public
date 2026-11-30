@@ -43,6 +43,7 @@ hyperxindy.xdy
 
 # O PDF é gerado; não versionar. Para publicar, anexar o PDF a uma release.
 tcc_v3/main.pdf
+poster/poster.pdf
 
 # ---------------------------------------------------------------------------
 # Python (o código está no submódulo kw_telemetry/, que tem o seu próprio .gitignore)

@@ -305,7 +305,8 @@ Os registros de um envio saem juntos, sob um recurso, a parte do documento OTLP
 que diz quem os produziu: o serviço, a versão do kw, um identificador da
 instalação e o nome, a linguagem e a versão do cliente, com os nomes de
 atributo das convenções do OpenTelemetry, que marcam os quatro últimos como
-estáveis \citep{otel_semconv_resource_v1_45_0}. O identificador da instalação é
+estáveis
+\citep{otel_semconv_resource_v1_45_0, otel_semconv_registry_service_v1_45_0}. O identificador da instalação é
 aleatório, criado quando o usuário aceita enviar, como as convenções
 recomendam \citep{otel_semconv_registry_service_v1_45_0}; ele serve para contar
 instalações e separar os repetidos de cada uma, sem relação com o usuário ou a
@@ -337,11 +338,12 @@ assunto da Seção~\ref{sec:banco-local}.
 O Collector recebe, processa e repassa registros, mas não os guarda num banco
 de dados. A distribuição usada, a principal, na versão 0.121.0, não traz
 exportador para banco. Os seus exportadores enviam a outro receptor, a um
-arquivo ou a sistemas de métricas e de mensagens
-\citep{otelcol_releases_manifest_0_121_0}. Exportadores para bancos, como o do
-ClickHouse, existem só na distribuição \textit{contrib}, em estágio beta para
-\textit{logs} \citep{otelcol_contrib_clickhouse_metadata_0_121_0}, e nenhum
-grava em SQLite. Por isso este trabalho pôs um backend próprio depois do
+arquivo, a sistemas de métricas, de rastros e de mensagens, ou só descartam ou
+imprimem os dados \citep{otelcol_releases_manifest_0_121_0}. Exportadores para
+bancos existem, como o do ClickHouse, que está só na distribuição
+\textit{contrib}, em estágio beta para \textit{logs}
+\citep{otelcol_contrib_clickhouse_metadata_0_121_0}. Nenhum exportador que
+grave em SQLite foi encontrado na árvore dessa versão. Por isso este trabalho pôs um backend próprio depois do
 Collector, e a divisão de papéis ficou assim: o Collector é a parte exposta
 aos clientes, que recebe o protocolo e se protege de picos de carga; o backend
 fica atrás dele, separa, guarda e confirma, e serve a consulta
@@ -525,7 +527,7 @@ porque descobre no esquema do banco as tabelas que estendem o evento e
 transforma cada coluna num atributo (Seção~\ref{sec:mapeamento}). O protocolo
 também não, porque ele define os atributos do registro de \textit{log} como
 pares de chave e valor, sem fixar as chaves
-\citep{otel_common_spec_v1_63_0,otlp_spec_1_11_1}, e um tipo novo é apenas
+\citep{otel_common_spec_v1_63_0}, e um tipo novo é apenas
 outro valor no corpo do registro. O Collector não olha os atributos. A exceção é o tempo. Uma coluna de tempo própria da extensão sai como foi
 gravada, porque a redução da granularidade só vale para as colunas do evento
 (Seção~\ref{sec:mapeamento}).

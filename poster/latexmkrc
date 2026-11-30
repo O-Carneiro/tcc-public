@@ -1,0 +1,2 @@
+@default_files = ('poster');
+$pdf_mode = 1;

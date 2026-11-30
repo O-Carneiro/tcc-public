@@ -1,0 +1,215 @@
+% Pôster do TCC (A1 retrato), sobre o modelo do IME-USP (imelooks, opção poster).
+% Plano: escrita/poster/plano.txt (tcc-plumbing).
+
+\documentclass[a1paper,brazilian,english]{article}
+
+\usepackage{imegoodies}
+\usepackage[poster,hidelinks]{imelooks}
+\usepackage{qrcode}
+
+\graphicspath{{figuras/},{logos/}}
+\babeltags{br = brazilian, en = english}
+
+% Estilo dos pôsteres de Tadokoro (ICSE 2026 DS) e Pilone (ICSME DS), escolhido pelo
+% Octávio (2026-11-30): faixas azuis sólidas no topo e no rodapé (sem ondas), caixas
+% brancas de borda azul arredondada, título da caixa numa aba azul arredondada.
+% Só sobrescreve estilos do tcolorbox neste arquivo; o imelooks.sty fica intacto.
+\usetikzlibrary{calc, arrows.meta, fit}
+\definecolor{posternavy}{RGB}{16,40,96}
+\definecolor{posterblue}{RGB}{58,126,190}
+\definecolor{posterpale}{RGB}{214,228,244}
+\colorlet{IMEframe}{posternavy}
+\colorlet{IMElabel}{posterblue}
+\tcbset{
+  poster box/.style = {
+    enhanced, colback=white, colframe=posternavy, boxrule=2.5pt, arc=6mm,
+    attach boxed title to top center={yshift=-\tcboxedtitleheight/2-1.2mm},
+    boxed title style={colback=posterblue, colframe=posternavy, boxrule=2.5pt,
+                       arc=6mm, width=\linewidth-2cm, top=2mm, bottom=2mm},
+    valign=top,
+    coltitle=white, fonttitle=\large\sffamily\bfseries, halign title=center,
+    top=1.6cm, bottom=.8cm, left=.9cm, right=.9cm,
+  },
+  titlebox/.style = {
+    enhanced, colback=posternavy, coltext=white, colframe=posternavy,
+    sharp corners, boxrule=0pt, grow sidewards by=1.5cm,
+    top=2cm, bottom=2cm, left=1cm, right=1cm,
+    before upper=\centering\Huge\sffamily,
+    borderline south={12pt}{0pt}{posterblue},
+  },
+  footerbox/.style = {
+    enhanced, colback=posternavy, coltext=white, colframe=posternavy,
+    sharp corners, boxrule=0pt, grow sidewards by=1.5cm,
+    top=1.8cm, bottom=1.6cm, left=1.5cm, right=2.5cm,
+    before upper=\rmfamily\bfseries,
+    borderline north={12pt}{0pt}{posterblue},
+  },
+}
+
+\begin{document}
+\setlength{\parindent}{0pt}
+\tcbset{valign=top}
+\tcbposterset{boxes={poster box}}
+\tcbposterset{fontsize = 24pt} % opção prevista pelo modelo ("mude se necessário")
+\begin{tcbposter}[
+  poster = {
+    rows = 20,
+    showframe = false,
+    columns = 12,
+    colspacing = 1.2cm,
+    rowspacing = 1.2cm,
+  },
+]
+
+\posterbox[titlebox]{name=titlebox, below=top, column=1, span=12}{
+  {\bfseries Telemetria de uso do \texttt{kworkflow} com OpenTelemetry}
+}
+
+\posterbox[footerbox]{name=footerbox, above=bottom, column=1, span=12}{
+  \begin{minipage}[b]{0.46\textwidth}
+    {\Large Octávio Gomes Carneiro}\par\vspace{6pt}
+    {\small Orientador: Paulo Meirelles\par
+     Coorientador: David de Barros Tadokoro}\par\vspace{6pt}
+    {\footnotesize\mdseries\color{posterpale}
+     ocarneiro1@usp.br\par
+     Instituto de Matemática, Estatística e Ciência da Computação\par
+     Universidade de São Paulo}
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[b]{0.2\textwidth}
+    \centering
+    \colorbox{white}{\color{black}%
+      \qrcode[height=4.2cm]{https://github.com/O-Carneiro/tcc-public}}\par
+    \vspace{4pt}{\scriptsize\mdseries github.com/O-Carneiro/tcc-public}
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[b]{0.3\textwidth}
+    \raggedleft
+    \hspace*{-2cm}\tikz\node[fill=white, rounded corners=5mm, inner xsep=8mm, inner ysep=5mm]
+      {\includegraphics[height=2.8cm]{ime-logo}\hspace{.8cm}%
+       \includegraphics[height=2.8cm]{usp-logo}};
+  \end{minipage}
+}
+
+% Espaço reservado para figura ainda não aprovada (sai quando a figura entrar).
+\newcommand\reservado[3]{%
+  \begin{tcolorbox}[reset, enhanced, colback=white, colframe=black!35, boxrule=1pt,
+         sharp corners, width=#1, height=#2, valign=center, halign=center,
+         fontupper=\footnotesize\itshape\color{black!50}]#3\end{tcolorbox}}
+% Caixa de número da validação.
+\newcommand\numero[2]{%
+  \begin{tcolorbox}[reset, enhanced, colback=posterpale!45, colframe=posterblue,
+                    boxrule=2pt, arc=4mm, width=\linewidth, before skip=0pt, after skip=0pt, enlarge left by=0pt,
+                    left=.5cm, right=.5cm, top=.25cm, bottom=.25cm,
+                    before upper=\evenRaggedRight]
+    {\centering\Large\sffamily\bfseries\color{posternavy}#1\par}
+    \vspace{.15em}\footnotesize #2
+  \end{tcolorbox}}
+
+% B1, B2
+\posterbox[adjusted title = O problema, equal height group = linha1, before upper=\noindent\justifying]
+  {name=problema, below=titlebox, column=1, span=5}{
+  O kworkflow (kw), ferramenta para o desenvolvimento do kernel Linux,
+  registra o próprio uso num banco local, e os autores o apresentam como
+  plataforma de pesquisa. Esses registros não saem da máquina do usuário. O
+  que a pesquisa quer medir vai mudar, e o artigo do kw já lista pontos
+  futuros, como hardware, distribuição e listas de destino dos
+  \textit{patches}.\par\medskip
+  \textbf{Os dados existem, mas não saem da máquina.}
+}
+\posterbox[adjusted title = O que o trabalho propõe, equal height group = linha1]
+  {name=proposta, below=titlebox, column=6, span=7}{
+  {\noindent\justifying O trabalho propõe um mecanismo extensível e opt-in de coleta
+  de dados de uso para ferramentas de linha de comando de vida curta,
+  aplicado ao kw.\par\medskip}
+  \textbf{O trabalho decide como o dado sai da máquina, não quais dados
+  coletar.} Os objetivos são:
+  \begin{enumerate}\small
+    \item Justificar a escolha do OpenTelemetry frente a alternativas.
+    \item Mapear o modelo de dados local do kw no modelo de \textit{logs} do
+      OpenTelemetry.
+    \item Identificar o que o esquema do kw impede e propor mudanças mínimas.
+    \item Construir e verificar um sistema de coleta, armazenamento e
+      consulta, com dados simulados.
+    \item Definir as salvaguardas de consentimento e de privacidade,
+      aplicadas no cliente.
+    \item Mostrar que uma fonte nova entra sem mudar protocolo, coletor,
+      backend ou consulta.
+  \end{enumerate}
+}
+
+% B3 (figura central)
+\posterbox[adjusted title = O caminho dos dados]
+  {name=caminho, below=proposta, column=1, span=12}{
+  \begin{center}
+    \input{figuras/poster_caminho.tex}
+  \end{center}
+  \medskip
+  {\noindent\justifying O disparador de envio roda antes de cada comando do kw e,
+  quando é hora de enviar, dispara o kw\_tele em segundo plano. O kw\_tele
+  descobre no esquema do kw o que enviar e manda cada evento por OTLP, o
+  protocolo do OpenTelemetry. O lote só é marcado como enviado depois da
+  confirmação do backend próprio.\par}
+}
+
+% B4, B5
+\posterbox[adjusted title = Consentimento e privacidade, equal height group = linha3]
+  {name=privacidade, below=caminho, column=1, span=4}{
+  \begin{itemize}
+    \item Sem opt-in, nada é enviado.
+    \item O usuário escolhe quais dos dados coletados quer enviar.
+    \item O tempo sai com granularidade de semana.
+    \item A instalação é identificada por um valor aleatório.
+  \end{itemize}
+  \medskip
+  {\noindent\justifying Tudo isso é aplicado no lado do cliente, antes de o dado sair
+  da máquina, e o Collector não filtra por campo.\par}
+}
+\posterbox[adjusted title = Uma fonte nova muda só o kw,
+           equal height group = linha3]
+  {name=extensao, below=caminho, column=5, span=4}{
+  {\noindent\justifying O conhecimento sobre o dado fica no esquema do kw, e nenhum
+  componente depois dele conhece fonte alguma. Os pontos que o artigo do kw
+  lista, como hardware, distribuição e listas de destino dos
+  \textit{patches}, entrariam do mesmo modo, como uma tabela ligada ao evento
+  e o código que a preenche. A lista de módulos foi a fonte nova da
+  demonstração.\par}
+  \begin{center}
+    \input{figuras/poster_extensao.tex}
+  \end{center}
+  {\small Só o tempo do evento do kw sai com granularidade de semana. Os dados
+  de uma fonte nova saem como foram gravados, a menos que o usuário os exclua
+  ou que o cliente ganhe código para tratá-los.\par}
+}
+
+% B6
+\posterbox[adjusted title = Validação,
+           equal height group = linha3]
+  {name=validacao, below=caminho, column=9, span=4}{
+  {\noindent\justifying A demonstração usou dados de uso simulados de 30
+  instalações. Dessas, 26 aceitaram com o histórico, 1 aceitou sem o
+  histórico e 3 recusaram. Nenhuma instalação que recusou enviou dados.\par}
+  \medskip
+  \numero{Entrega exata}{Depois do primeiro envio, o backend guardou
+    exatamente os registros marcados como enviados. A igualdade se repetiu
+    depois de uma falha provocada com o backend parado.}
+  \vspace{.4cm}
+  \numero{Só o kw mudou}{A lista de módulos passou pelo caminho sem código
+    próprio no kw\_tele, no Collector ou no backend, e a consulta a cruzou
+    com a execução do \texttt{kw build}.}
+  \vspace{.4cm}
+  \numero{$<$ 5 ms}{Nos estados medidos, o disparador acrescentou a cada
+    comando medianas entre 1,12 e 3,75 ms, abaixo da meta.}
+}
+
+% B7
+\posterbox[adjusted title = Conclusão e continuidade, before upper=\noindent\justifying]
+  {name=conclusao, below=validacao, column=1, span=12}{
+  O protótipo validou o caminho de ponta a ponta com dados simulados. Para o
+  uso real faltam segurança, privacidade, manutenibilidade e integração ao
+  kw, além de um piloto com usuários que aceitem a telemetria. As mudanças no
+  kw estão numa branch do \textit{fork}, ainda não propostas ao projeto.
+}
+
+\end{tcbposter}
+\end{document}

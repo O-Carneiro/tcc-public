@@ -30,10 +30,9 @@ O resto do capítulo usa quatro conceitos, apresentados na ordem em que o dado
 anda:
 \begin{itemize}
   \item \emph{Sinais}: os tipos de dado que o projeto define, isto é,
-    \textit{traces}, que mostram o que acontece quando uma requisição é feita,
+    \textit{traces}, que mostram o caminho de uma requisição pela aplicação,
     métricas, que são medições tomadas durante a execução, e \textit{logs},
-    registros de eventos com carimbo de tempo e metadados opcionais
-    \citep{otel_signals}, cada um com o próprio estado de estabilidade (o
+    registros de um evento \citep{otel_signals}, cada um com o próprio estado de estabilidade (o
     protocolo é estável para os três, e o sinal de \textit{profiles} segue em
     desenvolvimento) \citep{otlp_spec_1_11_1}.
   \item \emph{OTLP}: o protocolo que leva qualquer sinal de quem o emite a
@@ -146,8 +145,9 @@ acúmulo (C2).
 No Pushgateway, as métricas ficam agrupadas por uma chave, e um envio por PUT
 substitui todas as métricas do grupo \citep{pushgateway_readme}, então o
 cliente teria de reenviar o estado do grupo, não só os eventos novos (C4). O
-filtro de rótulos fica no Prometheus que coleta, depois que o dado chegou
-inteiro ao Pushgateway (C1) \citep{prometheus_config_v3_16_0}. O Pushgateway
+filtro de rótulos é o último passo antes de a amostra ser gravada no Prometheus
+que coleta \citep{prometheus_config_v3_16_0}, ou seja, depois que o dado passou
+inteiro pelo Pushgateway (C1) \citep{prometheus_overview}. O Pushgateway
 não guarda os dados em disco por padrão \citep{pushgateway_readme}, e nada
 nele confirma que um envio foi gravado pelo Prometheus que o coleta (C7). São,
 por fim, dois serviços a operar (C6).
@@ -166,10 +166,11 @@ imediatamente antes de gravá-los \citep{posthog_realtime_transformations}, mas
 no servidor, depois do envio. Nas páginas consultadas, nenhuma diz se esse
 recurso funciona na instalação própria, e a lista do que se perde ao hospedar
 o PostHog por conta própria inclui os \textit{data pipelines}, seção onde ele
-está documentado \citep{posthog_selfhost_disclaimer}. A API de captura exige
-um identificador da pessoa em cada evento, enquanto o kw usaria só um
-identificador aleatório de instalação (C1), e responde 200 mesmo a eventos que
-não grava \citep{posthog_capture}; só a versão mais nova da API diz, evento a
+está documentado \citep{posthog_selfhost_disclaimer}. A API de captura pede
+um \texttt{distinct\_id} em cada evento, e um identificador aleatório, como o
+da instalação no kw, serve para um evento anônimo, que não cria perfil de pessoa
+\citep{posthog_capture} (C1). Ela
+responde 200 mesmo a eventos que não grava \citep{posthog_capture}; só a versão mais nova da API diz, evento a
 evento, o que foi gravado (C7) \citep{posthog_capture_v1}. Contra ele pesa o custo
 de operação (C6), porque a instalação própria pede o equivalente a uma máquina com
 4 vCPU e 16~GB de memória \citep{posthog_selfhost}, para uma escala de cerca
@@ -260,20 +261,21 @@ identificador de um dado da máquina e, escrito em Bash, não usa SDK.
 \label{sec:limites-otel}
 
 Reusar o OpenTelemetry tem um preço, e o primeiro está no Collector, que está
-na versão 0.x; e a política de versões do projeto avisa que, nessa faixa, nada
-é garantido estável \citep{otel_collector_v0_121_0}. O receptor de OTLP e o
+na versão 0.x; e a política de versões do projeto avisa que, nessa faixa, qualquer
+coisa pode mudar \citep{otel_collector_v0_121_0}. O receptor de OTLP e o
 exportador por HTTP, por onde o dado entra e sai, são estáveis para
 \textit{logs}; os dois \textit{processors} do caminho, o de limite de memória
-e o de recurso, estão em beta. As mudanças incompatíveis das
-versões 0.119.0 a 0.121.0, esta última a usada, não tocaram nenhum desses
-componentes \citep{otel_collector_v0_121_0}. O Collector é também mais um
+e o de recurso, estão em beta
+\citep{otel_collector_v0_121_0, otel_contrib_resource_v0_121_0}. Nenhuma das
+mudanças incompatíveis das versões 0.119.0 a 0.121.0, esta última a usada, cita
+esses componentes pelo nome \citep{otel_collector_v0_121_0}. O Collector é também mais um
 serviço a operar, ao lado do backend (C6). A versão fica fixada, e cada
 atualização precisa ser testada (C8).
 
 O segundo preço está no sinal e no formato. O modelo de dados de \textit{logs}
 e o protocolo são estáveis \citep{otel_logs_data_model, otlp_spec_1_11_1}. O
-modelo foi declarado estável em março de 2022, sem a API e os SDKs de
-\textit{logs} \citep{otel_spec_pr_2387}, e o suporte a \textit{logs} no SDK de
+modelo foi declarado estável em março de 2022, por um pull request que muda só o status
+do modelo de dados \citep{otel_spec_pr_2387}, e o suporte a \textit{logs} no SDK de
 Python ainda está em desenvolvimento \citep{otel_python_docs}; como o caminho
 não usa SDK, importam o modelo e o protocolo. O JSON do OTLP é a tradução do
 protobuf e herda as regras dele: ao emitir, inteiros de 64 bits, como os
