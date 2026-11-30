@@ -1,0 +1,24 @@
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    every node/.style={align=center, font=\normalsize},
+    passo/.style={draw=posternavy, line width=1.6pt, rounded corners=4mm, minimum height=1.6cm,
+                  inner sep=3pt, fill=white, text width=7.4cm,
+                  execute at begin node={\setlength{\baselineskip}{1.05em}}},
+    pergunta/.style={passo, rounded corners=0pt, fill=posterpale},
+    fim/.style={passo, line width=3pt, text width=4.0cm, inner xsep=0.15cm, minimum height=9.6cm},
+    seta/.style={-{Latex[length=5mm, width=3.6mm]}, line width=1.8pt, draw=posternavy},
+    nota/.style={font=\small, inner sep=4pt},
+  ]
+  \node[passo] (ini) at (0, 0) {\texttt{kw} \textit{comando}};
+  \node[pergunta] (d1) at (0, -2.7) {\mbox{o usuário consentiu?}};
+  \node[pergunta] (d2) at (0, -5.4) {é hora de enviar?};
+  \node[passo] (lanca) at (0, -8.1) {\mbox{dispara o kw\_tele}\\\mbox{em segundo plano}};
+  \node[fim] (segue) at (9.8, -4.05) {\mbox{segue para}\\\mbox{o comando}};
+
+  \draw[seta] (ini) -- (d1);
+  \draw[seta] (d1) -- node[nota, right=0.15cm] {sim} (d2);
+  \draw[seta] (d2) -- node[nota, right=0.15cm] {sim} (lanca);
+  \draw[seta] (d1.east) -- node[nota, above] {não} (d1.east -| segue.west);
+  \draw[seta] (d2.east) -- node[nota, above] {não} (d2.east -| segue.west);
+  \draw[seta] (lanca.east) -- (lanca.east -| segue.west);
+\end{tikzpicture}%
