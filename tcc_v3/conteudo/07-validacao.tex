@@ -167,13 +167,14 @@ linha~\ref{lin:val-saida-igual}).
 == 3. collection and storage
 # [...]
   PASS  sink log_record rows (1088) == locally sent-marked records (1088) %*\label{lin:val-saida-igual}*)
-  PASS  no duplicate record in the sink
+  PASS  records the sink received (1088) == locally sent-marked records %*\label{lin:val-saida-receb}*)
+        (1088): nothing sent twice
 # [...]
-  PASS  sink count unchanged after second upload %*\label{lin:val-saida-seg}*)
+  PASS  sink count unchanged after second upload, nothing received %*\label{lin:val-saida-seg}*)
 # [...]
   PASS  sink down: upload exits 5 (got 5), pending stays 2 %*\label{lin:val-saida-falha}*)
   PASS  after recovery: upload exits 0 (got 0), pending 0 %*\label{lin:val-saida-volta}*)
-  PASS  sink holds exactly the sent-marked records, no duplicates
+  PASS  sink holds exactly the sent-marked records, each received once
 # [...]
 == summary
 # [...]
@@ -186,24 +187,25 @@ No lado do cliente, a conta soma os eventos com marca de envio e as linhas da
 lista de módulos ligadas a eles, porque cada uma dessas linhas vira um
 registro a mais, com o identificador do seu evento
 (Figura~\ref{fig:evento-registro}). No lado do servidor, a conta é a das
-linhas da tabela de registros do backend, e nenhuma delas está repetida, nem a
-linha inteira nem a chave com que o backend reconhece repetidos, a instalação,
-o tipo e o identificador do evento. Os
-registros da lista de módulos chegam como mais um tipo, e nem o kw\_tele nem
+linhas da tabela de registros do backend, que descarta o registro cuja chave,
+a instalação, o tipo e o identificador do evento, já está gravada
+(Seção~\ref{sec:impl-backend}). A demonstração soma também os registros de
+todos os lotes que o backend aceitou, contados antes desse descarte, e a soma
+é igual à conta do cliente (linha~\ref{lin:val-saida-receb}). Um kw\_tele que
+enviasse um registro duas vezes faria essa conferência falhar.
+
+Os registros da lista de módulos chegam como mais um tipo, e nem o kw\_tele nem
 o backend têm código próprio para eles (Seção~\ref{sec:extensibilidade}). A
 extensão passa, assim, pelo envio sem mudança em nenhum dos dois. Em seguida,
 cada instalação que aceitou, com ou sem o histórico, pede mais um envio, e
-em todas o kw\_tele responde que não há nada a enviar. O número de registros
-no backend não muda (linha~\ref{lin:val-saida-seg}), porque o que já tem
-marca de envio não sai de novo.
+em todas o kw\_tele responde que não há nada a enviar, porque o que já tem
+marca de envio não sai de novo. O backend não recebe nenhum registro, e o
+número de registros nele não muda (linha~\ref{lin:val-saida-seg}).
 
-Todo tempo guardado no backend tem granularidade de semana. Os campos
-\texttt{time\_unix\_nano}, o tempo do evento, e
-\texttt{observed\_time\_unix\_nano}, o do envio, lido quando o kw\_tele começa
-a rodar, são, em todos os registros, zero, o valor de tempo desconhecido, ou o
-instante da sua semana. O instante de recebimento, \texttt{received\_at}, que
-o backend grava (Seção~\ref{sec:impl-backend}), é sempre o instante da
-semana.
+A granularidade de semana de todo tempo guardado no backend, inclusive a do
+instante de recebimento (Seção~\ref{sec:impl-backend}), é verificada nos
+testes de unidade do kw\_tele e do backend (Seção~\ref{sec:impl-testes}), e
+a demonstração não a confere de novo.
 
 A falha é provocada numa instalação que aceitou com o histórico. Ela roda mais
 duas execuções do \texttt{kw build}, que ficam pendentes, e o contêiner do
@@ -216,8 +218,8 @@ envio no banco do kw guarda o que falta enviar
 (Seção~\ref{sec:backend} e Figura~\ref{fig:confirmacao}). Com o backend de
 volta, o mesmo comando termina com o código 0, e nada fica pendente
 (linha~\ref{lin:val-saida-volta}). O backend passa a ter mais registros do que
-antes da falha, o total volta a ser igual ao que as instalações marcaram como
-enviado, e nenhum registro está repetido.
+antes da falha, e tanto o que ele guarda quanto o que recebeu voltam a ser
+iguais ao que as instalações marcaram como enviado.
 
 Num passo próprio, duas instalações com histórico enviam de novo sem nenhum
 \texttt{kw telemetry upload}, uma para cada caso em que o disparador decide
@@ -241,8 +243,8 @@ tinha passado desde o último envio. Depois dele, o envio termina com sucesso,
 nada fica pendente, e o backend guarda exatamente os registros que a instalação marcou
 como enviados. Ao fim da rodada, o backend guardava 1100 registros
 (linha~\ref{lin:val-saida-total}), de 27 instalações, as que aceitaram, de
-novo iguais aos que elas marcaram como enviados e sem repetidos. Nenhum registro
-foi para \texttt{log\_record\_raw}, a tabela à parte dos malformados. As 43
+novo iguais aos que elas marcaram como enviados. Nenhum registro
+foi para \texttt{log\_record\_raw}, a tabela à parte dos malformados. As 33
 conferências da rodada, contadas nas linhas \texttt{PASS} da saída, passaram,
 todas sobre dados simulados (linha~\ref{lin:val-saida-res}).
 
@@ -344,21 +346,18 @@ GET /analysis/schema/build_modules/attributes
 
 A demonstração faz ainda seis consultas à terceira rota, entre elas a do
 Programa~\ref{prog:consulta}, agora sobre os dados da rodada, e nenhuma
-resposta chega ao teto de grupos (Seção~\ref{sec:impl-backend}). Em cada tipo,
-a soma dos registros dos grupos é igual ao número de registros que o backend
-guardou desse tipo. Das 472 listas de módulos, 335 são de execuções do
+resposta chega ao teto de grupos (Seção~\ref{sec:impl-backend}). Das 472 listas de módulos, 335 são de execuções do
 \texttt{kw build} e 137 de \texttt{deploy} e \texttt{modules\_deploy}. As
 duas consultas de módulos que juntam as execuções levam o parâmetro
 \texttt{where=kw.executed.command\_label:build}, que as restringe ao
 \texttt{kw build}. A que agrupa pelo estado da execução soma as 335 listas
 dessas execuções, com um grupo de sucesso e um de falha.
 
-Na consulta das execuções por comando e semana, a duração entrou na medida em
-todos os registros, sem nenhum valor não numérico. A demonstração confere que
-o campo do identificador da instalação não aparece na resposta de tipos, na de
-atributos do \texttt{build\_modules} nem em cinco das seis consultas, entre
-elas a das listas de módulos por instalação. Todas essas conferências passaram, e as respostas das consultas agrupadas
-estão nos gráficos da Seção~\ref{sec:val-analise}.
+O que o backend calcula nessas respostas, como as contagens de cada grupo, a junção, a medida e a ausência do
+identificador da instalação, é verificado nos testes do backend
+(Seção~\ref{sec:impl-testes}), e a demonstração não o confere de
+novo. As conferências deste passo passaram, e as respostas das consultas
+agrupadas estão nos gráficos da Seção~\ref{sec:val-analise}.
 
 \section{A análise}
 \label{sec:val-analise}

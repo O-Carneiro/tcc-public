@@ -5,13 +5,13 @@
 % ---------------------------------------------------------------------------
 
 @software{kworkflowrepo,
-  author  = {Siqueira, Rodrigo and Tavares, Matheus},
+  author  = {Siqueira, Rodrigo and Tadokoro, David and Tavares, Matheus},
   title   = {kworkflow},
   titleaddon = {repositório oficial},
   date    = {2026},
-  version = {beta-0.9},
+  version = {0.10},
   url     = {https://github.com/kworkflow/kworkflow},
-  note    = {Commit 2d8a04b, de 16 jan. 2026},
+  note    = {Commit 2d8a04b (tag 0.10), de 16 jan. 2026},
   urldate = {2026-11-03},
 }
 
@@ -129,26 +129,28 @@
   urldate = {2026-11-03},
 }
 
-% Preprint submetido à trilha de ideias do SBES 2025. A versão do Festival de
-% Artefatos é anônima; autoria a confirmar com o orientador (pergunta 18).
-@misc{tadokoro2025sustain,
-  author  = {Tadokoro, David and Siqueira, Rodrigo and Meirelles, Paulo},
-  title   = {Can the {Linux} kernel sustain 30 more years of growth? {Toward} mitigating bottlenecks in its development model},
-  date    = {2025},
-  howpublished = {Preprint submetido ao 39\textsuperscript{o} Simpósio Brasileiro de Engenharia de Software (SBES)},
-  url     = {https://github.com/davidbtadokoro/mitigating-bottlenecks-sbes25-iier-artifacts-festival},
-  urldate = {2026-11-03},
+% Versão publicada nos Anais do SBES 2025 (auditoria 1, 2026-11-29: DOI e
+% páginas conferidos no Crossref e no PDF da SBC).
+@inproceedings{tadokoro2025sustain,
+  author    = {Tadokoro, David and Siqueira, Rodrigo and Meirelles, Paulo},
+  title     = {Can the {Linux} kernel sustain 30 more years of growth? {Toward} mitigating bottlenecks in its development model},
+  booktitle = {Anais do XXXIX Simpósio Brasileiro de Engenharia de Software (SBES 2025)},
+  publisher = {SBC},
+  location  = {Recife},
+  date      = {2025},
+  pages     = {845--851},
+  doi       = {10.5753/sbes.2025.11607},
 }
 
-% Preprint submetido à trilha de ferramentas do SBES 2025 (pergunta 14:
-% confirmar se foi publicado e trocar por @inproceedings).
-@misc{tadokoro2025kw,
-  author  = {Tadokoro, David and Siqueira, Rodrigo and Meirelles, Paulo},
-  title   = {Kworkflow: a {Linux} kernel Developer Automation Workflow System},
-  date    = {2025},
-  howpublished = {Preprint submetido à trilha de ferramentas do 39\textsuperscript{o} Simpósio Brasileiro de Engenharia de Software (SBES)},
-  url     = {https://github.com/davidbtadokoro/kworkflow-sbes25-tools-artifacts-festival},
-  urldate = {2026-11-03},
+@inproceedings{tadokoro2025kw,
+  author    = {Tadokoro, David and Siqueira, Rodrigo and Meirelles, Paulo},
+  title     = {Kworkflow: A {Linux} kernel Developer Automation Workflow System},
+  booktitle = {Anais do XXXIX Simpósio Brasileiro de Engenharia de Software (SBES 2025)},
+  publisher = {SBC},
+  location  = {Recife},
+  date      = {2025},
+  pages     = {949--955},
+  doi       = {10.5753/sbes.2025.11322},
 }
 
 % ---------------------------------------------------------------------------
@@ -189,6 +191,7 @@
   title     = {Enriched event streams: a general dataset for empirical studies on in-{IDE} activities of software developers},
   booktitle = {Proceedings of the 15th International Conference on Mining Software Repositories (MSR)},
   date      = {2018},
+  pages     = {62--65},
   doi       = {10.1145/3196398.3196400},
 }
 
@@ -390,7 +393,7 @@
 
 @online{go_discussion_58409,
   author       = {{The Go Project}},
-  title        = {Discussion golang/go \#58409: transparent telemetry},
+  title        = {Discussion golang/go \#58409: telemetry in the Go toolchain},
   url          = {https://github.com/golang/go/discussions/58409},
   urldate      = {2026-11-25},
 }
@@ -579,7 +582,7 @@
   titleaddon = {\textit{fork} com a telemetria, branch \texttt{telemetry}},
   date       = {2026-11-29},
   url        = {https://github.com/O-Carneiro/kworkflow/tree/telemetry},
-  note       = {Commit c4853dd},
+  note       = {Commit 72f6e5c},
   urldate    = {2026-11-29},
 }
 
@@ -587,10 +590,10 @@
   author     = {Carneiro, Octávio Gomes},
   title      = {kw\_telemetry},
   titleaddon = {kw\_tele, Collector, backend próprio e demonstração},
-  date       = {2026-11-28},
+  date       = {2026-11-29},
   url        = {https://github.com/O-Carneiro/kw_telemetry},
-  note       = {Commit b8b7249},
-  urldate    = {2026-11-28},
+  note       = {Commit 8ca1ffb},
+  urldate    = {2026-11-29},
 }
 
 @software{tccrepo,

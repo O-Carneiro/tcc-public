@@ -197,12 +197,7 @@ function telemetry_spawn_upload()
     trap '' HUP %*\label{lin:spawn-hup}*)
     telemetry_ensure_schema %*\label{lin:spawn-esquema}*)
     telemetry_read_version
-    KW_DATA_DIR="${TELEMETRY_DB%/*}" %*\label{lin:spawn-env}*)
-    KW_STATE_DIR="${TELEMETRY_STATE%/*}"
-    KW_VERSION="$TELEMETRY_VERSION"
-    # [...]
-    export KW_DATA_DIR KW_STATE_DIR KW_TELE_CONFIG="$TELEMETRY_CONFIG" \
-      KW_VERSION %*\label{lin:spawn-export}*)
+    telemetry_export_env %*\label{lin:spawn-env}*)
     exec setsid timeout 90 kw_tele upload %*\label{lin:spawn-exec}*)
   ) < /dev/null > /dev/null 2>&1 & %*\label{lin:spawn-fundo}*)
 }
@@ -222,9 +217,9 @@ No filho, a linha~\ref{lin:spawn-esquema} verifica o esquema do banco. Ela
 acrescenta a coluna de marca de envio e o índice dos pendentes, se faltarem, e
 reaplica o arquivo de esquema se a \textit{view} da extensão faltar. Cada
 chamada ao \texttt{sqlite3} dessa verificação espera até 5 segundos pelo banco
-ocupado (\texttt{.timeout 5000}). As
-linhas~\ref{lin:spawn-env} a~\ref{lin:spawn-export} passam ao kw\_tele, por
-variáveis de ambiente, os diretórios do banco e do estado, o caminho da
+ocupado (\texttt{.timeout 5000}). Na linha~\ref{lin:spawn-env}, a função
+\texttt{telemetry\_export\_env} passa ao kw\_tele, por variáveis de ambiente
+exportadas só no filho, os diretórios do banco e do estado, o caminho da
 configuração e a versão do kw, lida na linha anterior. A
 linha~\ref{lin:spawn-exec} troca o filho pelo kw\_tele, numa sessão própria,
 fora do terminal (\texttt{setsid}), com prazo de 90 segundos
@@ -440,16 +435,17 @@ pendentes do lote, em \texttt{events}, com os nomes das colunas de
 extension_rows = _extension_rows( %*\label{lin:pay-ext}*)
     conn, schema.extensions, first_id, last_id)
 observed = str(coarsen.week_instant(resource.now) * 10**9) %*\label{lin:pay-obs}*)
-dropped = exclude - coarsen.PROTECTED_KEYS %*\label{lin:pay-drop}*)
+dropped = reflect.dropped_keys(exclude) %*\label{lin:pay-drop}*)
+columns = schema.exported_event_columns %*\label{lin:pay-cols}*)
 
 records, marks = [], []
 for *values, sent_at, raw_date, raw_time in events:
     event = dict(zip(names, values))
     marks.append((event["id"], raw_date, raw_time)) %*\label{lin:pay-marks}*)
     exported = ((name, coarsen.export_value(name, event)) %*\label{lin:pay-export}*)
-                for name in event)
+                for name in columns)
     event_attributes = [
-        (f"kw.event.{name}", value)
+        (reflect.event_key(name), value)
         for name, value in exported if value is not coarsen.OMIT
     ]
     moment = coarsen.event_moment(event)
@@ -460,7 +456,8 @@ for *values, sent_at, raw_date, raw_time in events:
         for row in extension_rows[extension.table].get(event["id"], [])
     ] or [("event", [])] %*\label{lin:pay-or}*)
     for kind, extra in matches:
-        pairs = event_attributes + [("kw.event.kind", kind)] + extra
+        pairs = event_attributes + [(reflect.event_key("kind"), kind)] \
+            + extra
         # [...]
         records.append({
             "timeUnixNano": _time_unix_nano(moment), %*\label{lin:pay-tempo}*)
@@ -478,12 +475,13 @@ A linha~\ref{lin:pay-ext} lê, de uma vez, as linhas de cada extensão entre o
 primeiro e o último evento do lote. A linha~\ref{lin:pay-obs} toma o instante
 do envio já com granularidade de semana, e a linha~\ref{lin:pay-drop} calcula
 os campos a tirar, que são os da lista de exclusão do usuário, exceto as duas chaves
-protegidas, o identificador e o tipo do evento. No laço, a
+protegidas, o identificador e o tipo do evento. A linha~\ref{lin:pay-cols}
+toma do \texttt{reflect.py} as colunas do evento que saem, todas menos a hora,
+a mesma lista que o \texttt{kw telemetry info} mostra ao usuário. No laço, a
 linha~\ref{lin:pay-marks} guarda o identificador, a data e a hora crus de cada
 evento, para a marca de envio conferir depois. Na linha~\ref{lin:pay-export},
-cada coluna do evento passa por \texttt{coarsen.export\_value}, que tira a
-hora e troca a data pela segunda-feira da semana; uma data inválida também
-sai.
+cada uma dessas colunas passa por \texttt{coarsen.export\_value}, que troca a
+data pela segunda-feira da semana. Uma data inválida não sai.
 
 As linhas~\ref{lin:pay-matches} a~\ref{lin:pay-or} são onde um evento com duas
 extensões vira dois registros com o mesmo identificador, como na
@@ -795,7 +793,10 @@ linhas~\ref{lin:rod-kwtele} e~\ref{lin:rod-sink}, instalam as suas
 dependências num ambiente isolado do Python. O kw\_tele só precisa do
 \texttt{pytest}, porque o programa usa só a biblioteca padrão. A opção
 \texttt{-m "not slow"} deixa de fora o único teste lento, que espera o prazo
-de 60 segundos do envio.
+de 60 segundos do envio. Os 90 segundos do \texttt{timeout 90}
+(Programa~\ref{prog:spawn}, linha~\ref{lin:spawn-exec}) são o limite de fora,
+que o kw impõe para o caso de o próprio kw\_tele travar além dos 60
+segundos.
 
 Os testes do disparador fixam o relógio, em vez de lê-lo da máquina, e os de
 tempo são uma tabela, em que cada linha dá a idade da última tentativa e do último

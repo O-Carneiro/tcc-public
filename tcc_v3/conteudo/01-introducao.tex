@@ -3,3 +3,99 @@
 \chapter{Introdução}
 
 \label{cap:introducao}
+
+O kernel Linux é desenvolvido por milhares de pessoas. Na versão 7.3, lançada
+em outubro de 2026, 3.021 desenvolvedores contribuíram com mais de 18 mil
+\textit{commits} \citep{corbet2026stats73}. O trabalho se divide em
+subsistemas, a maioria com um mantenedor e uma lista de e-mail próprios, e os
+\textit{patches} enviados às listas sobem por uma cadeia de mantenedores até a
+\textit{mainline} \citep{kerneldocprocess}. Em volta do código fica outro
+trabalho, que é configurar e compilar o kernel, instalá-lo numa máquina de
+teste e preparar e enviar os \textit{patches}. Cada desenvolvedor junta as
+ferramentas desse trabalho num fluxo próprio, em geral com \textit{scripts}
+pessoais que ninguém mais usa \citep{tadokoro2025kw}.
+
+O kworkflow (kw) é uma ferramenta de software livre, escrita em Bash, que
+reúne esse trabalho numa só interface de linha de comando
+\citep{kworkflowrepo}. O \texttt{kw build}, por exemplo, compila o kernel, e
+o \texttt{kw deploy} o instala numa máquina de teste
+(Capítulo~\ref{cap:kworkflow}). O kw também grava cada execução desses dois
+comandos, com a operação, o momento, a duração e o estado, num banco SQLite
+na máquina do usuário. Os autores o apresentam como plataforma de pesquisa,
+listam o que valeria medir, como o hardware, a distribuição e as listas de
+destino dos \textit{patches}, e anunciam o plano de um sistema de telemetria
+voluntário inspirado no Debian Popularity Contest
+\citep{tadokoro2025kw, debianpopcon}. Telemetria de uso, aqui, é o envio a um
+lugar central dos dados que o programa registra sobre o próprio uso. O plano
+de pesquisa do grupo prevê cruzar entrevistas com essa telemetria
+\citep{tadokoro2025sustain}.
+
+Esses registros não têm por onde sair da máquina do usuário, e, por isso, nem
+quem conduz a pesquisa nem os autores do kw veem como a ferramenta é usada. O
+uso registrado pela própria ferramenta completa os artefatos, como código e
+listas, e o relato das pessoas, e mostra o caminho, não só
+o resultado (Seção~\ref{sec:dados-de-uso}). Os artigos do grupo dizem o que
+coletar, mas não como o dado sai da máquina, em que formato e por qual
+protocolo, e a lista deles vai mudar. Falta uma saída que acompanhe essa
+mudança.
+
+O objetivo deste trabalho é projetar e demonstrar um mecanismo extensível de
+coleta de dados de uso para ferramentas de linha de comando de vida curta,
+sem processo residente. Os dados saem da máquina só com consentimento
+(opt-in) e chegam pelo OpenTelemetry \citep{otel_what_is} a um repositório
+central, onde são guardados e consultados. O kw é o caso de aplicação. O
+trabalho decide como os dados são coletados e saem da máquina, não quais, e
+essa escolha cabe aos autores do kw e a quem conduz a pesquisa. A
+demonstração usa os registros que o kw já grava e uma fonte nova, a lista de
+módulos de uma execução do \texttt{kw build}, que entra para mostrar que uma
+fonte nova passa pelo caminho sem mudá-lo. O Go, o .NET, o Homebrew e o
+Debian Popularity Contest enfrentaram a mesma questão
+(Seção~\ref{sec:precedentes}). Os objetivos específicos estão na
+Seção~\ref{sec:objetivos}.
+
+O caminho construído tem quatro componentes, e um deles é o próprio kw. Do
+lado do cliente, o kw ganha o disparador de envio, que roda antes de cada
+comando, pergunta pelo consentimento e, quando é hora, dispara o kw\_tele em
+segundo plano, sem que o comando espere o envio. O kw\_tele lê o banco do kw,
+acha as tabelas que estendem o evento, reduz a granularidade do tempo à
+semana, tira os campos que o usuário excluiu e envia registros de
+\textit{log} OTLP. Toda a privacidade fica nesse lado, com o opt-in e um identificador aleatório
+da instalação somados a essas duas reduções.
+
+Do lado do servidor, o Collector do OpenTelemetry é usado como vem, só
+configurado, e não filtra nada por campo. Esse reuso de um receptor pronto,
+com a adoção ampla do OTLP, motivou a escolha do OpenTelemetry
+(Capítulo~\ref{cap:opentelemetry}). O backend próprio guarda os registros sem
+conhecer os atributos de antemão, confirma o recebimento só depois de gravar
+e responde a consultas agregadas em que a pergunta chega como parâmetro. O
+conhecimento sobre o dado fica num ponto só, o esquema do banco do kw, e o
+resto do caminho o descobre.
+
+O protótipo foi validado de ponta a ponta com dados simulados
+(Capítulo~\ref{cap:validacao}), e a validação mostra o que o mecanismo faz,
+não como o kw é usado. Com dezenas de instalações simuladas, o backend
+guardou exatamente o que os clientes marcaram como enviado. As
+instalações que recusaram não enviaram nada, e a exclusão de um campo
+valeu só para quem a configurou. Com o backend parado, nada se perdeu,
+e o envio seguinte completou o que faltava. A lista de módulos chegou à
+consulta, cruzada com a execução, sem código novo no kw\_tele, no Collector
+ou no backend. O disparador ficou abaixo da meta de 5 milissegundos por
+comando. Não se coletam dados reais de usuário, e as mudanças no kw, numa
+branch do \textit{fork}, não foram propostas ao projeto
+(Capítulo~\ref{cap:proximas}).
+
+O trabalho segue a linha dos TCCs do IME-USP que fizeram o kw evoluir, e
+parte do mesmo banco local que dois deles construíram. \citet{neto2022kw}
+criou o primeiro modelo de banco do kw, \citet{tadokoro2023lore} concluiu a
+migração para esse banco e \citet{souza2025kw} acrescentou o acompanhamento
+dos \textit{patches} enviados. Aqui, os dados que o banco guarda ganham um
+caminho para fora da máquina.
+
+O Capítulo~\ref{cap:kworkflow} apresenta o desenvolvimento do kernel, o kw e
+o registro de uso, e o Capítulo~\ref{cap:motivacao}, a lacuna e os
+objetivos. O Capítulo~\ref{cap:opentelemetry} justifica a escolha do
+OpenTelemetry. O design do caminho está no Capítulo~\ref{cap:solucao}, a
+implementação, no Capítulo~\ref{cap:implementacao}, e a validação, no
+Capítulo~\ref{cap:validacao}. O Capítulo~\ref{cap:proximas} reúne as
+mudanças que faltam para o uso real, e o Capítulo~\ref{cap:conclusao}
+conclui.

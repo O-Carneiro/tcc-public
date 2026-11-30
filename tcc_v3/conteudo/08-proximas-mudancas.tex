@@ -143,32 +143,19 @@ pode ser dado por fonte, além do geral. O custo é mais perguntas no terminal
 \section{Manutenibilidade}
 \label{sec:prox-manutencao}
 
-Os \textbf{testes} conferem o mesmo comportamento em mais de um nível
-(Seção~\ref{sec:impl-testes}). A granularidade de semana, por exemplo, é
-testada no kw\_tele na parte que a aplica e pela linha de comando, e parte da
-demonstração repete os testes de unidade. Com a sobreposição, as suítes
-provavelmente podem ser reduzidas a um teste por papel, que confere a estrutura
-inteira de uma vez, e a demonstração, ao que só ela mostra, o consentimento, a
-exclusão de campos e o envio (Seções~\ref{sec:val-consentimento}
-e~\ref{sec:val-envio}). O custo é baixo e fica nos arquivos de teste, mas a
-rede que pega um erro numa refatoração diminui, e o corte se limita à repetição
-de fato. Dois passos menores vêm junto. As conferências de repetidos da
-demonstração olham a tabela do backend, que já descarta repetidos, e passariam
-mesmo com um envio duplo. Elas passam a comparar o que o kw\_tele enviou com o
-que o backend recebeu. Alguns testes do kw\_tele esperam os tempos limite
-reais, e passam a trocá-los por valores curtos.
-
-\textbf{Regras escritas duas vezes} aparecem dentro de um mesmo componente. No
-kw\_tele, a regra de quais chaves saem, como a de que a hora do evento não
-sai, está tanto no que o \texttt{kw telemetry info}
-(Tabela~\ref{tab:comandos-telemetria}) mostra ao usuário quanto no que é
-enviado. Hoje as duas concordam, mas mudar uma sem a outra faz o usuário ver
-uma lista diferente da que sai. Com a regra num lugar só, uma coluna nova que
-deva ser omitida ou protegida é editada uma vez. Há casos do mesmo tipo no
-patch do kw, no bloco que monta o ambiente passado ao kw\_tele, e no backend,
-na validação de inteiros. O backend tem ainda um parâmetro que toda chamada
-passa com o mesmo valor. A mudança é uma função por regra, e o parâmetro sai.
-O custo é pequeno, e os testes que já existem cobrem a mudança.
+\textbf{Regras mantidas em dois lugares} precisam mudar juntas. Os valores
+padrão e os limites da configuração, a regra do consentimento e o tempo mínimo
+entre tentativas estão escritos no patch do kw, em bash, e no kw\_tele, em
+Python. A redução da granularidade do tempo à semana está no kw\_tele e no
+backend próprio, com a mesma fórmula e os mesmos casos de teste copiados nas
+duas suítes. A cópia no backend faz parte do design e fica. Com ela, o
+backend reduz de novo a granularidade do tempo mesmo no que chega de um
+cliente antigo ou de outra origem (Seção~\ref{sec:backend}). Hoje as cópias
+podem divergir sem que nenhum teste acuse.
+A mudança é um arquivo único com os casos de teste, os valores padrão e os
+limites da configuração, lido pelas suítes do lado do cliente e do lado
+do servidor. O custo vai de pequeno a médio, e os testes dos repositórios passam
+a depender desse arquivo comum.
 
 \section{Integração ao kw}
 \label{sec:prox-integracao}

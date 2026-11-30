@@ -3,3 +3,64 @@
 \chapter{Conclusão}
 
 \label{cap:conclusao}
+
+O kw já registra o próprio uso num banco SQLite na máquina do usuário, mas
+esses registros ficavam nessa máquina. Este trabalho projetou, construiu e
+validou um mecanismo extensível e opt-in que os leva a um repositório central,
+onde são guardados e consultados. O trabalho decide como o dado sai, é
+guardado e consultado, e não quais dados medir, escolha que segue com os
+autores do kw e com quem conduz a pesquisa.
+
+O OpenTelemetry foi escolhido pelo reuso do Collector, um receptor pronto
+montado por configuração, e pela adoção ampla do OTLP. A comparação com as
+alternativas confirmou essa hipótese de partida contra os critérios
+(Capítulo~\ref{cap:opentelemetry}), ao preço de um Collector ainda na versão
+0.x e de um fluxo de eventos guardado no backend
+(Seção~\ref{sec:limites-otel}). No mapeamento, cada evento do kw vira um
+registro de \textit{log} OTLP por tabela de extensão, e cada coluna, um
+atributo com o nome de onde veio. O tempo é o único campo cujo valor muda, e
+sai com granularidade de semana. A mudança no esquema do kw se limitou a uma
+coluna aditiva, que serve de fila de envio, e outras três ficaram como
+proposta.
+
+A demonstração de ponta a ponta rodou com o kw, o kw\_tele, o Collector e o
+backend próprio reais e dados de uso simulados de 30 instalações
+(Capítulo~\ref{cap:validacao}). O que o backend guardou coincidiu com o que as
+instalações marcaram como enviado, mesmo depois de um novo
+pedido de envio e de uma falha com o backend parado. As consultas
+responderam a perguntas dadas como parâmetro, sem código novo, e devolveram só
+agregados. A lista de módulos, a fonte nova da demonstração, passou pelo
+caminho sem código próprio no kw\_tele, no Collector ou no backend e foi
+cruzada com a execução do \texttt{kw build} numa consulta. Nos estados
+medidos, o disparador de envio acrescentou a cada comando medianas entre 1,12
+e 3,75 milissegundos, abaixo da meta de 5 milissegundos
+(Seção~\ref{sec:val-custo}).
+
+As salvaguardas de consentimento e de privacidade são aplicadas no lado do
+cliente, a qualquer campo, antes de o dado sair da máquina. Sem opt-in, nada é
+enviado. O usuário escolhe os campos a excluir, o tempo sai com granularidade
+de semana e a instalação é identificada por um valor aleatório. Na validação,
+nenhuma instalação que recusou enviou dados, a que aceitou só depois não
+enviou o histórico anterior, e o campo excluído faltou só nos registros da
+instalação que o excluiu, sem que o backend soubesse da exclusão. A
+granularidade de semana e a exclusão de campos reduzem o risco de ligar uma
+instalação à atividade pública de quem desenvolve o kernel, sem eliminá-lo
+(Seção~\ref{sec:prox-privacidade}).
+
+No design, o conhecimento sobre o dado fica no esquema do kw, e nenhum
+componente depois dele conhece fonte alguma. Uma fonte nova muda só o kw. Os
+pontos de dado que o artigo do kw lista, como o hardware, a distribuição e as
+listas de destino dos \textit{patches}, entrariam do mesmo modo, como uma
+tabela ligada ao evento e o código que a preenche. A exceção é o tempo, e uma
+coluna de tempo própria de uma extensão sai como foi gravada
+(Seção~\ref{sec:extensibilidade}). Uma fonte nova também sai inteira até o
+usuário excluir os campos dela.
+
+O protótipo valida o caminho, e o que o separa do uso real com o kw está no
+Capítulo~\ref{cap:proximas}, em mudanças de segurança, de privacidade, de
+manutenibilidade e de integração ao kw. Os limites da validação pedem ainda um
+piloto com usuários que aceitem a telemetria e enviem a um backend próprio
+fora das máquinas deles. As mudanças no kw, numa branch do \textit{fork}, ainda
+não foram propostas ao projeto. Os TCCs anteriores criaram e completaram o
+banco local do kw, e este trabalho dá aos dados desse banco o caminho para fora
+da máquina que o artigo do kw anunciava.

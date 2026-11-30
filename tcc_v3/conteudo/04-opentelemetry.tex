@@ -222,20 +222,22 @@ Seção~\ref{sec:prox-privacidade} retoma.
 O \textbf{Homebrew} mostra um aviso antes de ativar a coleta, que pode ser
 desligada, e a carga não tem identificador de usuário nem campo de endereço IP
 \citep{brew_analytics}. O envio é um \texttt{curl} por HTTPS em processo
-destacado, com tempo máximo de 3 segundos \citep{brew_analytics_code}, para
-não atrasar o comando. As falhas são silenciosas \citep{brew_analytics}, e não
-há fila nem estado de envio em disco \citep{brew_analytics_code}.
+destacado, com tempo máximo de 3 segundos \citep{brew_analytics_code}. O
+tempo curto e as falhas silenciosas impedem que a coleta atrase o comando
+\citep{brew_analytics}. Não há fila nem estado de envio em disco
+\citep{brew_analytics_code}.
 
 A \textbf{interface de linha de comando do .NET} é a única das quatro que adota o
 OpenTelemetry, e ainda só na branch principal e em versões de prévia. A troca
-entrou em abril de 2026 \citep{dotnet_sdk_pr_53181} e está nas prévias 11.x a
-partir da quarta; desde a quinta, o envio por OTLP depende de uma variável de
-ambiente \citep{dotnet_sdk_telemetryclient_rc3}. As versões estáveis 10.x
+entrou em abril de 2026 \citep{dotnet_sdk_pr_53181} e está nas prévias 11.x.
+Na versão rc.3 do SDK, o envio por OTLP só acontece quando o usuário o liga
+pela variável do próprio SDK ou pelas variáveis padrão do OpenTelemetry
+\citep{dotnet_sdk_telemetryclient_rc3}. As versões estáveis 10.x
 ainda usam o cliente anterior, que guarda os envios numa fila em disco e os
 reenvia quando o erro permite \citep{dotnet_sdk_v10_0_404}. A telemetria é
 opt-out, ligada por padrão nas distribuições da Microsoft e desligável por
-variável de ambiente; o identificador da máquina é o SHA-256 do endereço MAC,
-e os agregados são publicados sob licença Creative Commons
+variável de ambiente. Entre os dados coletados está o endereço MAC com hash
+SHA-256, e os agregados são publicados sob licença Creative Commons
 \citep{dotnet_cli_telemetry}. É, portanto, um projeto grande da mesma
 categoria levando a sua telemetria para o OpenTelemetry, ainda fora das
 versões estáveis, e usando o SDK, que na plataforma .NET é nativo.
@@ -261,8 +263,8 @@ Reusar o OpenTelemetry tem um preço, e o primeiro está no Collector, que está
 na versão 0.x; e a política de versões do projeto avisa que, nessa faixa, nada
 é garantido estável \citep{otel_collector_v0_121_0}. O receptor de OTLP e o
 exportador por HTTP, por onde o dado entra e sai, são estáveis para
-\textit{logs}; os três \textit{processors} do caminho, o de limite de memória,
-o de recurso e o de atributos, estão em beta. As mudanças incompatíveis das
+\textit{logs}; os dois \textit{processors} do caminho, o de limite de memória
+e o de recurso, estão em beta. As mudanças incompatíveis das
 versões 0.119.0 a 0.121.0, esta última a usada, não tocaram nenhum desses
 componentes \citep{otel_collector_v0_121_0}. O Collector é também mais um
 serviço a operar, ao lado do backend (C6). A versão fica fixada, e cada
