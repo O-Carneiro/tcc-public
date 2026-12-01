@@ -1,0 +1,13 @@
+#!/bin/sh
+# Validation stub for kw build/deploy in a fake kernel tree: the build takes $FAKE_SECS on the fake clock and
+# exits $FAKE_RC; deploy packaging steps succeed at once.
+for a in "$@"; do
+  case "$a" in
+    kernelrelease) echo 6.18.0-demo; exit 0 ;;
+    olddefconfig | modules_install) exit 0 ;;
+  esac
+done
+if [ -n "${FAKE_SECS:-}" ] && [ -n "${KW_FAKE_CLOCK:-}" ] && [ -f "$KW_FAKE_CLOCK" ]; then
+  echo $(($(cat "$KW_FAKE_CLOCK") + FAKE_SECS)) > "$KW_FAKE_CLOCK"
+fi
+exit "${FAKE_RC:-0}"

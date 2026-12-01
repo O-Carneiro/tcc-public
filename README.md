@@ -7,7 +7,8 @@ Tadokoro e coorientado por Paulo Meirelles. Este repositório traz o texto do tr
 |---|---|
 | `tcc_v3/` | o texto, em LaTeX, no modelo do CCSL/IME-USP |
 | `kworkflow/` | submódulo: o fork do [kworkflow](https://github.com/kworkflow/kworkflow), branch `telemetry` ([O-Carneiro/kworkflow](https://github.com/O-Carneiro/kworkflow/tree/telemetry)) |
-| `kw_telemetry/` | submódulo: o kw_tele, o Collector, o backend e a demonstração ([O-Carneiro/kw_telemetry](https://github.com/O-Carneiro/kw_telemetry)) |
+| `kw_telemetry/` | submódulo: o kw_tele, o Collector e o backend ([O-Carneiro/kw_telemetry](https://github.com/O-Carneiro/kw_telemetry)) |
+| `validacao/` | a validação de ponta a ponta usada no texto ([README](validacao/README.md)) |
 
 ## Clonar
 
@@ -67,13 +68,13 @@ As três suítes, como na seção de testes do capítulo 6 do texto:
   envio.
 - **backend:** precisa do Python 3.10 ou mais novo. As dependências estão nos dois arquivos `requirements`.
 
-## Demonstração de ponta a ponta
+## Validação de ponta a ponta
 
-`kw_telemetry/server/demo/run.sh` roda o kw de verdade, o kw_tele, o Collector e o backend sobre dados de uso
-simulados (MOCK), e confere que os registros consentidos chegam ao backend uma vez só. Precisa de Linux, Docker
-com compose, `sqlite3`, `python3` (3.10 ou mais novo), `curl`, `setsid`, `timeout` e `flock`. Acha o kw
-em `KW_REPO`, por padrão `../kworkflow` a partir de `kw_telemetry/`, que é o submódulo ao lado. Detalhes em
-[kw_telemetry/server/demo/README.md](https://github.com/O-Carneiro/kw_telemetry/blob/main/server/demo/README.md).
+`validacao/run.sh` é a validação usada na monografia. Usuários simulados (MOCK) fazem chamadas reais ao kw,
+e o kw_tele, o Collector e o backend de verdade levam os registros. O script confere que os registros
+consentidos chegam ao backend uma vez só. Precisa de Linux, Docker com compose, `sqlite3`, `python3` (3.10
+ou mais novo), `curl`, `setsid`, `timeout`, `flock` e dos submódulos (`git submodule update --init`). Roda
+a partir de qualquer diretório. Detalhes em [validacao/README.md](validacao/README.md).
 
 ## Licenças
 

@@ -1,0 +1,10 @@
+#!/bin/sh
+# Validation stub: while seeding, the clock is the epoch in $KW_FAKE_CLOCK; explicit -d/--date calls pass through.
+# install.sh replaces @REAL_DATE@ with the host's date, resolved without the stub directory on PATH.
+if [ -n "${KW_FAKE_CLOCK:-}" ] && [ -f "$KW_FAKE_CLOCK" ]; then
+  for a in "$@"; do
+    case "$a" in -d* | --date*) exec @REAL_DATE@ "$@" ;; esac
+  done
+  exec @REAL_DATE@ -d "@$(cat "$KW_FAKE_CLOCK")" "$@"
+fi
+exec @REAL_DATE@ "$@"

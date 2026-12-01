@@ -1,0 +1,14 @@
+#!/bin/sh
+# Validation stub for kw deploy's remote target: never runs its arguments. The deploy, module, list and uninstall
+# steps take $FAKE_SECS on the fake clock and exit $FAKE_RC; everything else succeeds.
+case "$*" in
+  *"cat /etc/os-release"*) echo ID=debian; exit 0 ;;
+  *--collect-info*) echo "[distro]='debian' [bootloader]='grub'"; exit 0 ;;
+  *--kernel-update* | *--modules* | *--list-kernels* | *--uninstall-kernels*)
+    if [ -n "${FAKE_SECS:-}" ] && [ -n "${KW_FAKE_CLOCK:-}" ] && [ -f "$KW_FAKE_CLOCK" ]; then
+      echo $(($(cat "$KW_FAKE_CLOCK") + FAKE_SECS)) > "$KW_FAKE_CLOCK"
+    fi
+    exit "${FAKE_RC:-0}"
+    ;;
+esac
+exit 0
