@@ -109,19 +109,22 @@
 % B1, B2
 \posterbox[adjusted title = O problema, equal height group = linha1, before upper=\noindent\justifying]
   {name=problema, below=titlebox, column=1, span=5}{
-  Para desenvolver software, o uso de ferramentas na linha de comando é
-  muitas vezes indispensável. Elas geram dados valiosos para entender mais
-  sobre o desenvolvimento, mas muitas deixam apenas um rastro local de uso.\par\medskip
-  \noindent Para uma pesquisa eficiente em maior escala, \textbf{falta um sistema de
-  coleta desses dados que possa ser estendido e consultado por pesquisadores
-  interessados.}
+  Para desenvolver o kernel Linux, o uso de um ferramental diverso e
+  especializado é indispensável. Geram-se dados valiosos para entender mais
+  sobre o desenvolvimento.
+
+  \noindent O kworkflow (kw), por exemplo, é um sistema que integra muitas dessas ferramentas numa interface unificada e que já guarda esse rastro, porém apenas localmente.
+
+  \noindent Para uma pesquisa eficiente em maior escala, o kw é uma boa oportunidade
+   de aplicar \textbf{um sistema de coleta e telemetria desses dados extensível e
+    consultável por pesquisadores interessados.}
 }
 \posterbox[adjusted title = O que o trabalho propõe, equal height group = linha1]
   {name=proposta, below=titlebox, column=6, span=7}{
   {\noindent\justifying O trabalho propõe um mecanismo extensível e opt-in de coleta
   de dados de uso para ferramentas de linha de comando de vida curta,
-  aplicado ao kworkflow (kw), ferramenta para o desenvolvimento do kernel
-  Linux.\par\medskip}
+  aplicado ao kw, usando o OpenTelemetry para receber e protocolar
+  os envios.\par\medskip}
   \textbf{O trabalho decide como o dado sai da máquina, não quais dados
   coletar.} Os objetivos são:
   \begin{enumerate}\small
@@ -137,11 +140,21 @@
   \end{enumerate}
 }
 
-% B3 (figura central)
-\posterbox[adjusted title = O caminho dos dados]
-  {name=caminho, below=proposta, column=1, span=12}{
+% B3a, B3 (figura central)
+\posterbox[adjusted title = A escolha do OpenTelemetry, equal height group = linha2,
+  before upper=\noindent\justifying]
+  {name=escolha, below=proposta, column=1, span=4}{
+  O ponto de entrada dos dados no servidor, chamado de Collector, é um
+  programa pronto do OpenTelemetry, ajustado só por configuração. Com ele,
+  a recepção dos dados não precisa ser escrita do zero.\par\medskip
+  \noindent O OTLP, o protocolo do OpenTelemetry, leva cada evento com atributos
+  livres. Uma fonte nova entra sem mudar o protocolo. Ele também é amplamente
+  adotado e aceito por vários backends.
+}
+\posterbox[adjusted title = O caminho dos dados, equal height group = linha2]
+  {name=caminho, below=proposta, column=5, span=8}{
   \begin{center}
-    \input{figuras/poster_caminho.tex}
+    \resizebox{\linewidth}{!}{\input{figuras/poster_caminho.tex}}
   \end{center}
   \medskip
   {\noindent\justifying O disparador de envio roda antes de cada comando do kw e,
