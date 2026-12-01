@@ -1,7 +1,7 @@
 # Telemetria de uso opt-in para o kworkflow com OpenTelemetry
 
-Trabalho de conclusão de curso (MAC0499, IME-USP) de Octávio Gomes Carneiro, orientado pelo Prof. Paulo
-Meirelles. Este repositório traz o texto do trabalho e, como submódulos, o código que ele descreve.
+Trabalho de conclusão de curso (MAC0499, IME-USP) de Octávio Gomes Carneiro, orientado por David
+Tadokoro e coorientado por Paulo Meirelles. Este repositório traz o texto do trabalho e, como submódulos, o código que ele descreve.
 
 | caminho | o que é |
 |---|---|

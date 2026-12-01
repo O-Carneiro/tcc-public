@@ -10,9 +10,9 @@
 \graphicspath{{figuras/},{logos/}}
 \babeltags{br = brazilian, en = english}
 
-% Estilo dos pôsteres de Tadokoro (ICSE 2026 DS) e Pilone (ICSME DS), escolhido pelo
-% Octávio (2026-11-30): faixas azuis sólidas no topo e no rodapé (sem ondas), caixas
-% brancas de borda azul arredondada, título da caixa numa aba azul arredondada.
+% Estilo dos pôsteres de Tadokoro (ICSE 2026 DS) e Pilone (ICSME DS): faixas azuis
+% sólidas no topo e no rodapé, caixas brancas de borda azul arredondada, título da
+% caixa numa aba azul arredondada.
 % Só sobrescreve estilos do tcolorbox neste arquivo; o imelooks.sty fica intacto.
 \usetikzlibrary{calc, arrows.meta, fit}
 \definecolor{posternavy}{RGB}{16,40,96}
@@ -57,7 +57,7 @@
     showframe = false,
     columns = 12,
     colspacing = 1.2cm,
-    rowspacing = 1.2cm,
+    rowspacing = 0.5cm,
   },
 ]
 
@@ -68,8 +68,8 @@
 \posterbox[footerbox]{name=footerbox, above=bottom, column=1, span=12}{
   \begin{minipage}[b]{0.46\textwidth}
     {\Large Octávio Gomes Carneiro}\par\vspace{6pt}
-    {\small Orientador: Paulo Meirelles\par
-     Coorientador: David de Barros Tadokoro}\par\vspace{6pt}
+    {\small Orientador: David de Barros Tadokoro\par
+     Coorientador: Paulo Meirelles}\par\vspace{6pt}
     {\footnotesize\mdseries\color{posterpale}
      ocarneiro1@usp.br\par
      Instituto de Matemática, Estatística e Ciência da Computação\par
@@ -109,28 +109,27 @@
 % B1, B2
 \posterbox[adjusted title = O problema, equal height group = linha1, before upper=\noindent\justifying]
   {name=problema, below=titlebox, column=1, span=5}{
-  O kworkflow (kw), ferramenta para o desenvolvimento do kernel Linux,
-  registra o próprio uso num banco local, e os autores o apresentam como
-  plataforma de pesquisa. Esses registros não saem da máquina do usuário. O
-  que a pesquisa quer medir vai mudar, e o artigo do kw já lista pontos
-  futuros, como hardware, distribuição e listas de destino dos
-  \textit{patches}.\par\medskip
-  \textbf{Os dados existem, mas não saem da máquina.}
+  Para desenvolver software, o uso de ferramentas na linha de comando é
+  muitas vezes indispensável. Elas geram dados valiosos para entender mais
+  sobre o desenvolvimento, mas muitas deixam apenas um rastro local de uso.\par\medskip
+  \noindent Para uma pesquisa eficiente em maior escala, \textbf{falta um sistema de
+  coleta desses dados que possa ser estendido e consultado por pesquisadores
+  interessados.}
 }
 \posterbox[adjusted title = O que o trabalho propõe, equal height group = linha1]
   {name=proposta, below=titlebox, column=6, span=7}{
   {\noindent\justifying O trabalho propõe um mecanismo extensível e opt-in de coleta
   de dados de uso para ferramentas de linha de comando de vida curta,
-  aplicado ao kw.\par\medskip}
+  aplicado ao kworkflow (kw), ferramenta para o desenvolvimento do kernel
+  Linux.\par\medskip}
   \textbf{O trabalho decide como o dado sai da máquina, não quais dados
   coletar.} Os objetivos são:
   \begin{enumerate}\small
-    \item Justificar a escolha do OpenTelemetry frente a alternativas.
     \item Mapear o modelo de dados local do kw no modelo de \textit{logs} do
       OpenTelemetry.
     \item Identificar o que o esquema do kw impede e propor mudanças mínimas.
-    \item Construir e verificar um sistema de coleta, armazenamento e
-      consulta, com dados simulados.
+    \item Construir um sistema de coleta, armazenamento e consulta, verificado
+    com dados simulados.
     \item Definir as salvaguardas de consentimento e de privacidade,
       aplicadas no cliente.
     \item Mostrar que uma fonte nova entra sem mudar protocolo, coletor,
@@ -163,7 +162,7 @@
   \end{itemize}
   \medskip
   {\noindent\justifying Tudo isso é aplicado no lado do cliente, antes de o dado sair
-  da máquina, e o Collector não filtra por campo.\par}
+  da máquina.\par}
   \vfill
   \begin{center}
     \input{figuras/poster_disparador.tex}\par
@@ -171,31 +170,17 @@
   \end{center}
   \vfill
 }
-\posterbox[adjusted title = Uma fonte nova muda só o kw,
-           equal height group = linha3]
-  {name=extensao, below=caminho, column=5, span=4}{
-  {\noindent\justifying O conhecimento sobre o dado fica no esquema do kw, e nenhum
-  componente depois dele conhece fonte alguma. Os pontos que o artigo do kw
-  lista, como hardware, distribuição e listas de destino dos
-  \textit{patches}, entrariam do mesmo modo, como uma tabela ligada ao evento
-  e o código que a preenche. A lista de módulos foi a fonte nova da
-  demonstração.\par}
-  \begin{center}
-    \input{figuras/poster_extensao.tex}
-  \end{center}
-  {\small Só o tempo do evento do kw sai com granularidade de semana. Os dados
-  de uma fonte nova saem como foram gravados, a menos que o usuário os exclua
-  ou que o cliente ganhe código para tratá-los.\par}
-}
 
 % B6
 \posterbox[adjusted title = Validação,
-           equal height group = linha3]
-  {name=validacao, below=caminho, column=9, span=4}{
+           equal height group = linha3,
+           segmentation hidden, space to lower, valign lower=center]
+  {name=validacao, below=caminho, column=5, span=4}{
   {\noindent\justifying A demonstração usou dados de uso simulados de 30
-  instalações. Dessas, 26 aceitaram com o histórico, 1 aceitou sem o
-  histórico e 3 recusaram. Nenhuma instalação que recusou enviou dados.\par}
-  \medskip
+  instalações. Dessas, 26 aceitaram a telemetria com o histórico anterior, 1
+  sem o histórico, e 3 recusaram. Nenhuma instalação que recusou enviou
+  dados.\par}
+  \tcblower
   \numero{Entrega exata}{Depois do primeiro envio, o backend guardou
     exatamente os registros marcados como enviados. A igualdade se repetiu
     depois de uma falha provocada com o backend parado.}
@@ -207,14 +192,31 @@
   \numero{$<$ 5 ms}{Nos estados medidos, o disparador acrescentou a cada
     comando medianas entre 1,12 e 3,75 ms, abaixo da meta.}
 }
+\posterbox[adjusted title = Exemplo de análise,
+           equal height group = linha3,
+           segmentation hidden, space to lower, valign lower=center]
+  {name=analise, below=caminho, column=9, span=4}{
+  {\noindent\justifying Em quais módulos as execuções do \texttt{kw build}
+  falham mais? A resposta saiu da rota de consulta que já existia, com a
+  lista de módulos e o resultado como agrupamento, e da separação de cada
+  lista em módulos depois da exportação. Os dados são simulados, e a
+  relação entre módulo e falha foi plantada pelo gerador para mostrar a
+  consulta.\par}
+  \tcblower
+  \begin{center}
+    \includegraphics[width=\linewidth]{figuras/poster_falha_modulo.pdf}
+  \end{center}
+}
 
 % B7
-\posterbox[adjusted title = Conclusão e continuidade, before upper=\noindent\justifying]
+\posterbox[adjusted title = Conclusão, before upper=\noindent\justifying]
   {name=conclusao, below=validacao, column=1, span=12}{
-  O protótipo validou o caminho de ponta a ponta com dados simulados. Para o
-  uso real faltam segurança, privacidade, manutenibilidade e integração ao
-  kw, além de um piloto com usuários que aceitem a telemetria. As mudanças no
-  kw estão numa branch do \textit{fork}, ainda não propostas ao projeto.
+  O mecanismo opt-in funcionou de ponta a ponta com dados simulados e aceitou
+  uma fonte nova sem código novo fora do kw. Os TCCs anteriores criaram e
+  completaram o banco local do kw, e este trabalho possibilita estender os dados
+  e levá-los para um banco consultável. Restam preocupações
+  de privacidade e de segurança a resolver, e falta a pull request que leva
+  as mudanças ao kw.
 }
 
 \end{tcbposter}

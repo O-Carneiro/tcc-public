@@ -1,14 +1,22 @@
-{\footnotesize
+{\normalsize
+\arrayrulecolor{posternavy}%
 \setlength{\tabcolsep}{0pt}%
 \ifdefined\extcoluna\else\newlength\extcoluna\fi
-\setlength{\extcoluna}{0.2\linewidth}%
-\arrayrulecolor{posternavy}%
-\begin{tabular}{@{}*{5}{>{\centering\arraybackslash}p{\extcoluna}}@{}}
+\settowidth{\extcoluna}{backend próprio\hspace{0.6em}}%
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\extcoluna}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-\extcoluna\relax}@{}}
   \toprule
-  \multicolumn{5}{@{}c@{}}{\textbf{\color{posternavy}kw:} uma tabela nova ligada ao evento} \\
+  \multicolumn{2}{@{}c@{}}{\bfseries\color{posternavy}\spaceskip=.75\fontdimen2\font\relax O que muda para estender a coleta do kw} \\
   \midrule
-  kw\_tele & protocolo & Collector & backend próprio & consulta \\
-  \textbf{\color{posternavy}nada} & \textbf{\color{posternavy}nada} & \textbf{\color{posternavy}nada}
-    & \textbf{\color{posternavy}nada} & \textbf{\color{posternavy}nada} \\
+  \textbf{Componente} & \textbf{Mudança} \\
+  \midrule
+  kw              & nova tabela \\
+                  & ligada ao evento \\
+                  & e o código que a preenche \\
+  \cmidrule{1-2}
+  kw\_tele        & \textbf{\color{posternavy}nada} \\
+  protocolo       & \textbf{\color{posternavy}nada} \\
+  Collector       & \textbf{\color{posternavy}nada} \\
+  backend próprio & \textbf{\color{posternavy}nada} \\
+  consulta        & \textbf{\color{posternavy}nada} \\
   \bottomrule
 \end{tabular}\par}%

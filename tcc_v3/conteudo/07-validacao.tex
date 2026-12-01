@@ -9,7 +9,7 @@ Capítulo~\ref{cap:implementacao}, como código. Este capítulo percorre o mesmo
 caminho como validação. A pergunta é se ele funciona inteiro, do comando do kw
 à resposta de uma consulta, com a lista de módulos como fonte nova, e quanto
 custa ao usuário. Com isso, o capítulo cumpre a verificação e a demonstração
-do quarto objetivo da Seção~\ref{sec:objetivos} e mostra o sexto na prática.
+do terceiro objetivo da Seção~\ref{sec:objetivos} e mostra o quinto na prática.
 
 Os dados são simulados, gerados pela própria demonstração, e nenhum dado de
 usuário real é coletado. Na leitura deste trabalho, isso basta, porque o que se
@@ -36,11 +36,21 @@ que aponta para o Collector.
 
 Cada instalação ganha um histórico de uso passado, de 2 a 8 semanas, com datas
 contadas para trás a partir do dia da rodada. Ele tem de 4 a 22 execuções do
-\texttt{kw build}, cerca de 12\% delas com falha, e, conforme a instalação, execuções de
-\texttt{deploy}, \texttt{list}, \texttt{uninstall} e \texttt{modules\_deploy},
-cerca de 8\% com falha. As instalações diferem também na faixa do número de
-módulos. O gerador usa uma semente fixa, então os perfis e as quantidades se
-repetem de uma rodada para outra. O Programa~\ref{prog:mock-build} mostra a
+\texttt{kw build} e, conforme a instalação, execuções de \texttt{deploy},
+\texttt{list}, \texttt{uninstall} e \texttt{modules\_deploy}. As instalações
+diferem também na faixa do número de módulos.
+
+Os nomes dos módulos vêm de um
+conjunto fixo de 60, inventados a partir de nomes de módulos do Linux. Cinco
+deles, \texttt{butterfs}, \texttt{kvm\_pickle}, \texttt{ixgbeetle},
+\texttt{snd\_usb\_avocado} e \texttt{ch341\_cheetah}, são os mesmos em todas as
+instalações e propensos a falha. Uma execução do \texttt{kw build} que inclui
+um deles falha com probabilidade 0,60, e as outras, com 0,03. No
+\texttt{deploy} e no \texttt{modules\_deploy}, as probabilidades são 0,40 e
+0,02, e no \texttt{list} e no \texttt{uninstall}, que não gravam lista, 0,08.
+A relação entre módulo e falha é, portanto, plantada pelo gerador e não diz
+nada sobre o kw. O gerador usa uma semente fixa, então os perfis e as
+quantidades se repetem de uma rodada para outra. O Programa~\ref{prog:mock-build} mostra a
 geração das execuções do \texttt{kw build}.
 
 \begin{programruledcaption}{A geração das execuções do \texttt{kw build} no histórico, com a
@@ -48,10 +58,26 @@ geração das execuções do \texttt{kw build}.
     \texttt{server/\allowbreak{}demo/\allowbreak{}mockdata.py} \citep{kwtelemetry_repo}.
     \label{prog:mock-build}}
 \begin{lstlisting}[language=python, style=wider]
-def names(cnt):
-    return ",".join(sorted(
-        "MOD_%d" % m for m in rng.sample(range(1, 901), min(cnt, 5)) %*\label{lin:mock-nomes}*)
-    )) if cnt else ""
+POOL = range(1, 61)
+# [...]
+NAMES = [
+    "e1000eel", "butterfs", "nougateau", "iwlwaffle", # [...]
+]
+# [...]
+PRONE = set(random.Random(seed).sample(POOL, 5)) %*\label{lin:mock-prone}*)
+P_FAIL_BUILD_PRONE, P_FAIL_BUILD = 0.60, 0.03
+P_FAIL_DEPLOY_PRONE, P_FAIL_DEPLOY = 0.40, 0.02
+# [...]
+
+def draw_modules(cnt):
+    return sorted(rng.sample(POOL, min(cnt, 5))) if cnt else [] %*\label{lin:mock-nomes}*)
+
+def names(mods):
+    return ",".join(sorted(NAMES[m - 1] for m in mods))
+
+def status(mods, p_prone, p_other):
+    return "failure" if rng.random() < ( %*\label{lin:mock-st}*)
+        p_prone if PRONE.intersection(mods) else p_other) else "success"
 
 def build_modules_row(label, st, secs, cnt, mod_names):
     return ("INSERT INTO build_modules_report (label_name,status," %*\label{lin:mock-view}*)
@@ -66,18 +92,23 @@ for _ in range(nb):
     secs = max(1, int(rng.lognormvariate(0, 0.35) * (60 + cnt * 1.1)))
     # As real kw: a failed build still records its .config modules
     # and the full runtime.
-    st = "failure" if rng.random() < 0.12 else "success" %*\label{lin:mock-st}*)
-    out.append(build_modules_row("build", st, secs, cnt, names(cnt)))
+    mods = draw_modules(cnt)
+    out.append(build_modules_row(
+        "build", status(mods, P_FAIL_BUILD_PRONE, P_FAIL_BUILD),
+        secs, cnt, names(mods)))
 \end{lstlisting}
 \end{programruledcaption}
 
-A linha~\ref{lin:mock-nb} sorteia o número de execuções do \texttt{kw build}, e a
-linha~\ref{lin:mock-cnt}, o número de módulos de cada uma, dentro da faixa da
-instalação. A linha~\ref{lin:mock-st} sorteia a falha, e, como diz o
-comentário acima dela, uma execução com falha grava a lista de módulos, como faz o kw
-(Seção~\ref{sec:impl-kw}), e a duração inteira. A lista leva até
-cinco nomes fictícios e distintos, qualquer que seja a contagem
-(linha~\ref{lin:mock-nomes}), ao passo que o kw lista todos. A
+A linha~\ref{lin:mock-prone} fixa os cinco módulos propensos a falha, com uma
+semente que não depende da instalação. A linha~\ref{lin:mock-nb} sorteia o
+número de execuções do \texttt{kw build}, e a linha~\ref{lin:mock-cnt}, o
+número de módulos de cada uma, dentro da faixa da instalação. A lista leva até
+cinco nomes fictícios e distintos do conjunto de 60, qualquer que seja a
+contagem (linha~\ref{lin:mock-nomes}), ao passo que o kw lista todos. A
+linha~\ref{lin:mock-st} sorteia a falha, com a probabilidade maior quando a
+lista tem um módulo propenso. Como diz o comentário do laço, uma execução com
+falha grava a lista de módulos, como faz o kw (Seção~\ref{sec:impl-kw}), e a
+duração inteira. A
 linha~\ref{lin:mock-view} monta a inserção na view
 \texttt{build\_modules\_report}, e o
 gatilho do kw grava o evento, a execução e a lista de módulos, pelo mesmo
@@ -141,7 +172,7 @@ eventos ainda pendentes, com $-1$ na marca de envio
 opt-in, ela roda mais um \texttt{kw build} real. Como a instalação ainda não
 enviou nada, já é hora de enviar, e o disparador dispara o kw\_tele, cujo
 envio termina com sucesso. Em seguida, a instalação pede mais um envio pelo
-\texttt{kw telemetry upload}. Na rodada, ela guarda 38 eventos excluídos, e o
+\texttt{kw telemetry upload}. Na rodada, ela guarda 34 eventos excluídos, e o
 backend tem dela dois registros, a execução e a lista de módulos do
 \texttt{kw build} feito depois do opt-in, os mesmos que ela marcou como
 enviados. Os dois vêm do mesmo evento, cujo identificador é maior que o de
@@ -156,7 +187,7 @@ com o histórico é pedido pelo \texttt{kw telemetry upload}, que chama o
 kw\_tele com o envio forçado, sem esperar a decisão do disparador. Na
 instalação que aceitou sem o histórico, o primeiro envio é o que o disparador
 dispara (Seção~\ref{sec:val-consentimento}). Depois do primeiro envio, o
-backend tinha 1088 registros, exatamente o número que as instalações marcaram
+backend tinha 1102 registros, exatamente o número que as instalações marcaram
 como enviado (Programa~\ref{prog:val-saida},
 linha~\ref{lin:val-saida-igual}).
 
@@ -166,9 +197,9 @@ linha~\ref{lin:val-saida-igual}).
 \begin{lstlisting}[style=wider]
 == 3. collection and storage
 # [...]
-  PASS  sink log_record rows (1088) == locally sent-marked records (1088) %*\label{lin:val-saida-igual}*)
-  PASS  records the sink received (1088) == locally sent-marked records %*\label{lin:val-saida-receb}*)
-        (1088): nothing sent twice
+  PASS  sink log_record rows (1102) == locally sent-marked records (1102) %*\label{lin:val-saida-igual}*)
+  PASS  records the sink received (1102) == locally sent-marked records %*\label{lin:val-saida-receb}*)
+        (1102): nothing sent twice
 # [...]
   PASS  sink count unchanged after second upload, nothing received %*\label{lin:val-saida-seg}*)
 # [...]
@@ -178,7 +209,7 @@ linha~\ref{lin:val-saida-igual}).
 # [...]
 == summary
 # [...]
-  records in sink: 1100; log_record_raw: 0 %*\label{lin:val-saida-total}*)
+  records in sink: 1114; log_record_raw: 0 %*\label{lin:val-saida-total}*)
 RESULT: all checks passed (usage data is MOCK) %*\label{lin:val-saida-res}*)
 \end{lstlisting}
 \end{programruledcaption}
@@ -241,7 +272,7 @@ Nos dois casos, o disparador não tinha disparado o kw\_tele antes do
 \texttt{kw backup -h}, e, no do lote cheio, o intervalo de envio ainda não
 tinha passado desde o último envio. Depois dele, o envio termina com sucesso,
 nada fica pendente, e o backend guarda exatamente os registros que a instalação marcou
-como enviados. Ao fim da rodada, o backend guardava 1100 registros
+como enviados. Ao fim da rodada, o backend guardava 1114 registros
 (linha~\ref{lin:val-saida-total}), de 27 instalações, as que aceitaram, de
 novo iguais aos que elas marcaram como enviados. Nenhum registro
 foi para \texttt{log\_record\_raw}, a tabela à parte dos malformados. As 33
@@ -257,7 +288,7 @@ primeiro pede os tipos de registro, e a resposta traz cada tipo com o número
 de registros e de instalações distintas (Programa~\ref{prog:val-tipos}). As
 execuções do \texttt{kw build} e das demais operações estão no tipo
 \texttt{executed}, com 518 registros, e as listas de módulos, no tipo
-\texttt{build\_modules} (linha~\ref{lin:val-tipos-bm}), com 472. Os 110 do
+\texttt{build\_modules} (linha~\ref{lin:val-tipos-bm}), com 472. Os 124 do
 tipo \texttt{timebox} são as sessões do cronômetro de foco do kw. Os dois primeiros vêm
 das 27 instalações que aceitaram enviar, e as três que recusaram
 (Seção~\ref{sec:val-consentimento}) não aparecem.
@@ -283,7 +314,7 @@ GET /analysis/schemas
     },
     {
       "schema": "timebox",
-      "records": 110,
+      "records": 124,
       "installs": 26
     }
   ]
@@ -345,13 +376,13 @@ GET /analysis/schema/build_modules/attributes
 \end{lstlisting}
 \end{programruledcaption}
 
-A demonstração faz ainda seis consultas à terceira rota, entre elas a do
+A demonstração faz ainda sete consultas à terceira rota, entre elas a do
 Programa~\ref{prog:consulta}, agora sobre os dados da rodada, e nenhuma
 resposta chega ao teto de grupos (Seção~\ref{sec:impl-backend}). Das 472 listas de módulos, 335 são de execuções do
 \texttt{kw build} e 137 de \texttt{deploy} e \texttt{modules\_deploy}. As
-duas consultas de módulos que juntam as execuções levam o parâmetro
+três consultas de módulos que juntam as execuções levam o parâmetro
 \texttt{where=kw.executed.command\_label:build}, que as restringe ao
-\texttt{kw build}. A que agrupa pelo estado da execução soma as 335 listas
+\texttt{kw build}. A que agrupa só pelo estado da execução soma as 335 listas
 dessas execuções, com um grupo de sucesso e um de falha.
 
 O que o backend calcula nessas respostas, como as contagens de cada grupo, a junção, a medida e a ausência do
@@ -365,7 +396,7 @@ agrupadas estão nos gráficos da Seção~\ref{sec:val-analise}.
 
 A rota de agrupamento recebe a pergunta como parâmetro
 (Seção~\ref{sec:consulta}), e por isso responde a perguntas novas sem código
-novo em nenhum componente. Na rodada, ela recebeu três perguntas de
+novo em nenhum componente. Na rodada, ela recebeu quatro perguntas de
 demonstração, e a demonstração exportou as respostas, que os gráficos desta
 seção desenham. As respostas vêm dos dados simulados, e cada gráfico é lido
 pelo que mostra do mecanismo.
@@ -375,9 +406,10 @@ quanto tempo levou. A consulta é a do Programa~\ref{prog:consulta}. Ela pede o
 tipo \texttt{executed}, agrupado pelo comando
 (\texttt{kw.executed.command\_label}), com a duração
 (\texttt{kw.executed.elapsed\_time\_in\_secs}) como medida e um grupo por
-semana (Figura~\ref{fig:val-comando-semana}). A resposta tem 33 grupos, de
-cinco comandos ao longo de nove semanas, de 28 de setembro a 23 de novembro de
-2026. Cada semana vem como a data da sua segunda-feira, porque o tempo chega
+semana (Figura~\ref{fig:val-comando-semana}). A resposta tem 34 grupos, de
+cinco comandos ao longo de nove semanas, de 5 de outubro a 30 de novembro de
+2026, e a figura deixa de fora a última semana, a da rodada, que estava
+incompleta. Cada semana vem como a data da sua segunda-feira, porque o tempo chega
 com granularidade de semana, e o agrupamento por tempo funciona sobre esse
 tempo sem nenhum ajuste.
 
@@ -387,20 +419,19 @@ tempo sem nenhum ajuste.
   \caption{Execuções e duração média por comando e semana, na consulta que
     agrupa as execuções pelo comando, com o tempo em granularidade de semana.
     Cada semana é dada pela data da sua segunda-feira; no painel de baixo, a
-    escala é linear de 0 a 1\,s e logarítmica acima disso. Dados simulados (semente 42, 30
-    instalações).}
+    escala é linear de 0 a 1\,s e logarítmica acima disso. A figura mostra só
+    as semanas completas. Dados simulados (semente 42, 30 instalações).}
   \label{fig:val-comando-semana}
 \end{figure}
 
-Nos dados simulados, o \texttt{kw build} passa de uma execução na primeira
-semana, de uma instalação, para 133 na última, de 27. O crescimento vem da
-entrada das instalações simuladas ao longo das semanas, porque os históricos
-são contados para trás a partir do dia da rodada (Seção~\ref{sec:val-dados}).
-As semanas recentes estão em todos eles, e a última tem ainda a execução real
-do \texttt{kw build} de cada instalação. A
+Nos dados simulados, o \texttt{kw build} passa de quatro execuções na primeira
+semana da figura, de duas instalações, para 104 na última, de 22. O crescimento
+vem da entrada das instalações simuladas ao longo das semanas, porque os
+históricos são contados para trás a partir do dia da rodada
+(Seção~\ref{sec:val-dados}), e as semanas recentes estão em todos eles. A
 medida sai como resumo de cada grupo, com soma, média, mínimo e máximo, e
 com o número de registros em que foi contada. Nesses dados, a duração média do
-\texttt{kw build} vai de 104,0 a 636,8 segundos, conforme a semana. A resposta
+\texttt{kw build} vai de 169,0 a 391,2 segundos nas semanas da figura. A resposta
 não traz os registros, mas um grupo de um registro só mostra o valor dele, e a
 falta de supressão de grupos pequenos é tratada na
 Seção~\ref{sec:prox-privacidade}.
@@ -453,17 +484,52 @@ ficam, assim, fora da resposta.
   \label{fig:val-modulos-resultado}
 \end{figure}
 
-A resposta tem um grupo de falha e um de sucesso. Nos dois grupos, a contagem vai de zero, nas execuções sem
-\texttt{.config}, a 642 na falha e 698 no sucesso. No gerador, a falha é
-sorteada sem relação com o número de módulos (Programa~\ref{prog:mock-build},
-linha~\ref{lin:mock-st}).
+A resposta tem um grupo de falha e um de sucesso. Nos dois grupos, a contagem
+vai de zero, nas execuções sem \texttt{.config}, a 604 na falha e 698 no
+sucesso, e a média é de 207,7 módulos na falha e de 214,7 no sucesso. No
+gerador, a falha depende de quais módulos a execução tem, e não de quantos
+(Programa~\ref{prog:mock-build}, linha~\ref{lin:mock-st}).
 
-No mecanismo, essa consulta é a validação da extensibilidade. A lista de
-módulos é a fonte nova, que exigiu mudança só no kw
-(Seção~\ref{sec:extensibilidade}), e a
-consulta a cruzou com a execução, que já existia, pela mesma rota que serve a
-qualquer tipo, com os nomes do tipo e dos atributos como parâmetros. Nem o
-kw\_tele, nem o Collector, nem o backend próprio receberam código para isso.
+\begin{figure}[!ht]
+  \centering
+  \includegraphics{figuras/fig-val-falha-modulo.pdf}
+  \caption{Taxa de falha por módulo nas execuções do \texttt{kw build}, com o
+    número de execuções de cada módulo embaixo. As barras escuras são os
+    módulos plantados como propensos a falha, e a linha tracejada é a média
+    dos outros 55. Dados simulados, com a relação entre módulo e falha
+    plantada pelo gerador (semente 42, 30 instalações).}
+  \label{fig:val-falha-modulo}
+\end{figure}
+
+A quarta pergunta também cruza as duas fontes e é quais módulos têm a maior
+taxa de falha nas execuções do \texttt{kw build}. A consulta faz a mesma
+junção da terceira pergunta, com outro agrupamento, pela lista de nomes
+(\texttt{kw.build\_modules.module\_names}) e pelo resultado
+(\texttt{kw.executed.status}), com o mesmo
+\texttt{where=kw.executed.command\_label:build}. O backend agrupa pela lista
+inteira, e a resposta tem um grupo por lista e resultado, 294 ao todo. A
+contagem por módulo é feita depois da exportação, fora do sistema, separando
+cada lista nos seus nomes e somando os registros de cada nome, os de falha à
+parte.
+
+A Figura~\ref{fig:val-falha-modulo} conta as 265 execuções do
+\texttt{kw build} com lista de módulos do gerador, das quais 70 falharam. As
+outras 70 execuções ficam de fora, 30 reais, com os nomes do \texttt{.config}
+fictício, e 40 sem nomes. Os
+cinco módulos de maior taxa de falha são exatamente os que o gerador plantou
+como propensos a falha (Seção~\ref{sec:val-dados}), com taxas de 56\% a 75\%
+e de 18 a 27 execuções cada. Os outros 55 ficam em 23\% de média, com máximo
+de 46\%, acima dos 3\% do gerador porque cada execução leva cinco nomes de
+60 e muitas incluem também um plantado. A consulta acha a relação que o
+gerador plantou. Isso mostra que a pergunta pode ser feita pela rota de
+consulta, e não diz nada sobre o kw.
+
+No mecanismo, as consultas da terceira e da quarta perguntas são a validação da
+extensibilidade. A lista de módulos é a fonte nova, que exigiu mudança só no kw
+(Seção~\ref{sec:extensibilidade}), e as duas consultas a cruzaram com a
+execução, que já existia, pela mesma rota que serve a qualquer tipo, com os
+nomes do tipo e dos atributos como parâmetros. Nem o kw\_tele, nem o
+Collector, nem o backend próprio receberam código para isso.
 Fica cumprido, assim, o que a Seção~\ref{sec:extensibilidade} deixou para este
 capítulo.
 
