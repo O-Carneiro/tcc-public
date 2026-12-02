@@ -93,11 +93,8 @@ o kw\_tele apenas lê os eventos e atualiza neles uma marca de envio.
 As três propriedades do esquema apresentadas na Seção~\ref{sec:base-local}
 não atrapalham o \texttt{kw report}, mas pesam quando o dado sai da máquina,
 e a elas se soma uma quarta. O banco não tinha onde registrar que um evento já
-foi enviado. Um identificador reaproveitado faria um evento novo passar por um
-já enviado. A hora local sem fuso não é o instante absoluto que o OTLP espera.
-Sem versão do esquema, nada garante que uma instalação existente tenha uma
-coluna nova. E, sem estado de exportação, não havia como evitar reenviar e
-contar duas vezes o que já tinha saído. A Tabela~\ref{tab:esquema} resume o
+foi enviado, e sem esse estado não havia como evitar reenviar e contar duas
+vezes o que já tinha saído. A Tabela~\ref{tab:esquema} resume o
 efeito de cada uma e o que foi feito.
 
 \input{figuras/tab-esquema}

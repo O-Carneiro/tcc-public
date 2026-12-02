@@ -22,8 +22,26 @@ backend, e termina nos testes.
 \section{As mudanças no kw}
 \label{sec:impl-kw}
 
-A telemetria entra no kw pela função \texttt{kw}, no script de mesmo nome na
-raiz do repositório, que recebe todo comando que o usuário digita
+Por dentro, o kw é organizado como um \textit{hub}
+(Figura~\ref{fig:arquitetura-kw}). Um único ponto de entrada, o script
+\texttt{kw} na raiz do repositório, recebe todo comando que o usuário digita e
+o despacha para o componente correspondente, como \texttt{src/build.sh} para
+\texttt{kw build}. Os componentes compartilham as bibliotecas de
+\texttt{src/lib}, e o código que depende de uma distribuição, de uma
+arquitetura ou de um subsistema fica isolado em \textit{plugins}
+\citep{tadokoro2025kw, neto2022kw}.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{0.85\textwidth}{!}{\input{figuras/fig-arquitetura-kw}}
+  \caption{Arquitetura conceitual do kworkflow. As bibliotecas em destaque
+    são as que gravam os dados de uso, descritas na Seção~\ref{sec:base-local}.
+    As ligações entre camadas são ilustrativas. Adaptado de
+    \citet{tadokoro2025kw}.}
+  \label{fig:arquitetura-kw}
+\end{figure}
+
+A telemetria entra no kw por esse ponto de entrada, na função \texttt{kw}
 (Programa~\ref{prog:entrada}). A branch acrescenta ao kw cerca de 3,8 mil linhas
 em 30 arquivos, das quais 2,9 mil são testes. Do resto, a maior parte é o
 disparador, \texttt{src/lib/telemetry.sh}, e o comando \texttt{kw telemetry},

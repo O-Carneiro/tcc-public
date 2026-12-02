@@ -4,7 +4,7 @@
 
 \label{cap:kworkflow}
 
-O kw só se entende a partir do trabalho que ele automatiza, por isso este
+O kw só se entende a partir do trabalho que ele facilita, por isso este
 capítulo começa pelo desenvolvimento do kernel Linux. Depois apresenta a
 ferramenta e termina no dado que o resto do trabalho usa, que é o registro
 que o kw faz do próprio uso e a base local onde ele fica.
@@ -67,12 +67,7 @@ O modelo funciona há mais de trinta anos, mas tem custos. Entre as versões
 forma constante, enquanto o volume de \textit{commits} por ciclo oscilou sem
 tendência de alta \citep{tadokoro2025sustain}. Número de \textit{commits} não
 mede esforço, advertem os autores, mas o dado sugere que mais mantenedores não
-se traduziram em mais vazão. Parte das contribuições nem chega a ser revisada.
-No estudo de \citet{rigby2014peer} sobre as listas do kernel entre 2005 e
-2008, 44\% dos \textit{patches} enviados não receberam discussão de revisão. O
-problema não diminuiu com o tempo. Ao comentar o crescimento do número de
-novos desenvolvedores na versão 7.3, \citet{corbet2026stats73} escreve que os
-mantenedores já estão perdendo a capacidade de acompanhar o fluxo. A conclusão
+se traduziram em mais vazão. A conclusão
 de \citet{corbet2017lfreport} continua valendo. Sem as ferramentas certas, um
 projeto do tamanho do kernel não conseguiria funcionar sem desabar sob o
 próprio peso.
@@ -105,9 +100,9 @@ reunir esse trabalho num lugar só.
 \section{O que é e a que se propõe}
 \label{sec:kw-o-que-e}
 
-O kworkflow (kw) é uma ferramenta de software livre, distribuída sob a GPL
-versão~2 ou posterior e escrita em Bash, que reúne numa só interface de linha de comando as
-tarefas descritas na seção anterior. O projeto resume o propósito em
+O kworkflow (kw) é uma ferramenta de software livre, escrita em
+Bash, que reúne numa só interface de linha de comando os passos de
+contribuição do desenvolvedor descritos na seção anterior. O projeto resume o propósito em
 reduzir o custo de preparação do ambiente para quem trabalha com o kernel
 Linux e em oferecer ferramentas para as tarefas do dia a dia
 \citep{kworkflowrepo}. \citet{tadokoro2025kw} o classificam como um
@@ -128,36 +123,10 @@ de trabalho. A Tabela~\ref{tab:comandos-kw} reúne alguns comandos de cada
 grupo. Para ter uma ideia do que o kw economiza, compilar o
 kernel para um processador ARM a partir de um computador x86, com todos os
 núcleos e uma \textit{flag} de compilação, exige uma linha de \texttt{make}
-com quatro parâmetros. Depois de configurado uma vez, o kw reduz isso a
+com quatro parâmetros. Depois de configurado uma vez, o kw reduz isso a simplesmente
 \texttt{kw build} \citep{tadokoro2025kw}.
 
 \input{figuras/tab-comandos-kw}
-
-Por dentro, o kw é organizado como um \textit{hub}
-(Figura~\ref{fig:arquitetura-kw}). Um único ponto de entrada, o arquivo
-\texttt{kw} na raiz do repositório, recebe o comando e o despacha para o
-componente correspondente, como \texttt{src/build.sh} para \texttt{kw build}.
-Os componentes compartilham bibliotecas em \texttt{src/lib}, que tratam de
-tarefas comuns como manipular texto, acessar máquinas remotas ou ler e gravar
-no banco de dados. O código que depende de uma distribuição, de uma
-arquitetura ou de um subsistema específico, e que por isso muda com
-frequência, fica isolado em \textit{plugins} \citep{tadokoro2025kw,
-neto2022kw}. A mesma ideia de \textit{hub} vale para a relação com outras
-ferramentas. O kw prefere incorporar o que a comunidade já usa, como o
-\texttt{git}, o \texttt{checkpatch.pl} e o QEMU, e só escreve uma solução
-própria quando nada resolve o problema \citep{tadokoro2025kw}. Isso evita mais
-uma camada de \textit{scripts} duplicados, que é justamente o problema
-descrito na Seção~\ref{sec:modelo-kernel}.
-
-\begin{figure}[htbp]
-  \centering
-  \resizebox{0.85\textwidth}{!}{\input{figuras/fig-arquitetura-kw}}
-  \caption{Arquitetura conceitual do kworkflow. As bibliotecas em destaque
-    são as que gravam os dados de uso, descritas na Seção~\ref{sec:base-local}.
-    As ligações entre camadas são ilustrativas. Adaptado de
-    \citet{tadokoro2025kw}.}
-  \label{fig:arquitetura-kw}
-\end{figure}
 
 O projeto começou em maio de 2017, como um conjunto de \textit{scripts} para
 compilar e instalar o kernel, e com o tempo se tornou uma ferramenta que cobre
@@ -173,32 +142,28 @@ banco de dados e o comando de envio de \textit{patches};
 \citet{tadokoro2023lore} concluiu a migração para o banco e criou o
 \texttt{patch-hub}, que integra o kw ao \textit{lore.kernel.org}; e
 \citet{souza2025kw} criou o acompanhamento dos \textit{patches} já enviados.
-Cada um acrescentou ao kw uma funcionalidade nova. Este trabalho segue a mesma
-linha. Propõe uma forma de levar para fora da máquina do desenvolvedor os dados
-que o kw já guarda.
 
-Esses dados não são acidentais. Os autores do kw apresentam a ferramenta
+
+Os autores do kw apresentam a ferramenta
 também como plataforma de pesquisa. Segundo \citet{tadokoro2025kw}, a
 infraestrutura de coleta de dados que o kw já tem o torna um bom ponto de
-partida para estudar empiricamente o modelo de desenvolvimento do kernel. As
-duas seções seguintes descrevem o que, onde e como o kw registra o uso hoje.
+partida para estudar empiricamente o modelo de desenvolvimento do kernel.
 
 \section{O registro de uso e o kw report}
 \label{sec:funcionalidades}
 
-O kw registra o próprio uso sem que o usuário precise fazer nada. Cada vez
+O kw registra o próprio uso localmente sem que o usuário precise fazer nada. Cada vez
 que o \texttt{kw build} ou o \texttt{kw deploy} termina, o componente
 correspondente chama uma única função, \texttt{statistics\_manager}, com o
 nome da operação, o momento em que ela começou, quanto tempo durou e se deu
-certo (Programa~\ref{prog:registro}). O que fica gravado é uma execução do
+certo (Programa~\ref{prog:registro}).
+
+O que fica gravado é uma execução do
 comando. Uma execução do \texttt{kw build}, por exemplo, é o registro de uma
 vez em que ele rodou, tenha a compilação dado certo ou não. Hoje só \texttt{build.sh} e
 \texttt{deploy.sh} fazem essa chamada, com cinco rótulos: \texttt{build},
 \texttt{deploy}, \texttt{modules\_deploy}, \texttt{list} e
-\texttt{uninstall}. O banco já prevê rótulos para quase todos os outros
-comandos, mas nenhum deles grava registro. O banco também prevê quatro
-estados, \texttt{success}, \texttt{failure}, \texttt{interrupted} e
-\texttt{unknown}, mas o código só grava os dois primeiros.
+\texttt{uninstall}. 
 A coleta vem ligada por padrão e pode ser desligada pela
 opção \texttt{disable\_statistics\_data\_track} do arquivo de configuração
 \citep{kworkflowrepo, tadokoro2025kw}. Nada disso sai da máquina.
@@ -231,8 +196,7 @@ operação, quantas vezes ela rodou e o maior, o menor e o tempo médio de
 execução (Programa~\ref{prog:report}). A coluna \enquote{Total} é o número de
 execuções. O relatório não separa sucessos de
 falhas. O estado fica guardado, mas uma execução do \texttt{kw build} que
-falhou entra na mesma contagem de uma que deu certo. O mesmo comando resume ainda as sessões do
-cronômetro de foco do kw. O
+falhou entra na mesma contagem de uma que deu certo. O mesmo comando resume ainda as sessões do cronômetro de foco do kw, o \texttt{kw pomodoro}. O
 \texttt{kw report} roda na máquina de quem gerou os dados e mostra o
 resultado só para essa pessoa.
 
@@ -287,18 +251,25 @@ duração) são tudo o que se sabe de cada execução.
 
 O design serve bem ao que foi feito para servir. O esquema é normalizado,
 fácil de consultar e tem um único ponto de escrita. Três propriedades dele,
-no entanto, só fazem diferença quando os dados precisam sair da máquina, e as
-três voltam no Capítulo~\ref{cap:solucao}.
+no entanto, atrapalham quando os dados precisam sair da máquina.
 
-A primeira é que o identificador
-de cada evento cresce na ordem de inserção, o que permite saber o que já foi
-lido. Como a coluna não é declarada com \texttt{AUTOINCREMENT}, o SQLite pode
-reaproveitar o identificador de um evento apagado, embora nenhum código do kw
-apague eventos hoje. A segunda é que data e hora são guardadas como texto, em
-colunas separadas, no horário local e sem fuso. A terceira é que o esquema não
-tem número de versão. Todas as tabelas são criadas com \texttt{CREATE TABLE IF
-NOT EXISTS}, e o campo \texttt{user\_version} do SQLite fica em zero
-\citep{kworkflowrepo}. Quando o esquema foi desenhado, em 2021, os dados
+\begin{itemize}
+  \item O identificador de cada evento cresce na ordem de inserção, o que
+    permitiria saber o que já foi enviado. Como a coluna não é declarada com
+    \texttt{AUTOINCREMENT}, porém, o SQLite pode reaproveitar o identificador
+    de um evento apagado. Nenhum código do kw apaga eventos hoje, mas isso
+    ainda deve ser considerado, porque um evento novo com um identificador
+    reaproveitado passaria por um já enviado.
+  \item Data e hora são guardadas como texto, em colunas separadas, no horário
+    local e sem fuso. Para enviar o evento é preciso saber o instante em que
+    ele ocorreu, e esse texto não diz a que fuso se refere.
+  \item O esquema não tem número de versão. Todas as tabelas são criadas com
+    \texttt{CREATE TABLE IF NOT EXISTS}, e o campo \texttt{user\_version} do
+    SQLite fica em zero \citep{kworkflowrepo}. Um programa que lê o banco não
+    tem como saber por um número se uma instalação existente já tem uma coluna
+    nova.
+\end{itemize}
+
+Quando o esquema foi desenhado, em 2021, os dados
 nunca deixavam a máquina de quem os gerou, e as três escolhas eram as
-óbvias. Elas continuam corretas para o \texttt{kw report}. O que não existe
-ainda é um caminho para que esses dados saiam dali.
+óbvias. Elas continuam corretas para o \texttt{kw report}. 
