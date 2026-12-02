@@ -38,7 +38,7 @@ over the OpenTelemetry Protocol to an unmodified OpenTelemetry Collector. A
 purpose-built backend stores attributes it does not know in advance and
 answers aggregate queries. Consent, user-chosen field exclusion, week-level
 time granularity and a random installation identifier are applied on the
-client, before upload. In a demonstration with simulated usage data from 30
+client, before upload. In a validation run with simulated usage data from 30
 installations, the backend stored exactly what the clients marked as sent, and
 nothing was lost while the backend was down. A new source, the module list of
 each kw build and deploy run, travelled the whole path with no new code outside kw. The

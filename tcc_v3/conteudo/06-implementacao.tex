@@ -8,9 +8,10 @@ O Capítulo~\ref{cap:solucao} disse o que cada componente faz e por quê; este
 mostra onde cada um está no código, para quem quiser abrir os repositórios e
 acompanhar. O código está em dois repositórios: o \textit{fork} do kw, na branch
 de telemetria \citep{kwfork_telemetry}, e o kw\_telemetry, com o kw\_tele, a
-configuração do Collector, o backend próprio e a demonstração
+configuração do Collector, o backend próprio
 \citep{kwtelemetry_repo}. O repositório do texto deste trabalho traz os dois
-como submódulos \citep{tccrepo}. As mudanças no kw ficam nessa branch e não foram
+como submódulos \citep{tccrepo} e a validação do
+Capítulo~\ref{cap:validacao} \citep{tccvalidacao}. As mudanças no kw ficam nessa branch e não foram
 propostas ao projeto. Os trechos são das versões dos dois repositórios
 indicadas nas referências, e cada legenda indica o arquivo. Os comentários dos trechos são os do próprio código, e o texto remete
 aos números de linha de cada trecho. Linhas omitidas aparecem como
@@ -749,7 +750,7 @@ Os dois serviços sobem juntos com o Docker Compose, configurado em
 8000. Por padrão, as duas portas ficam ligadas só ao endereço local da
 máquina; expor o caminho à rede é uma variável, e nenhuma das rotas tem
 autenticação nem TLS (Seção~\ref{sec:prox-seguranca}). O Collector só sobe
-depois de a rota de saúde do backend responder. A demonstração de ponta a
+depois de a rota de saúde do backend responder. A validação de ponta a
 ponta do Capítulo~\ref{cap:validacao} usa essa mesma montagem.
 
 \section{Testes}

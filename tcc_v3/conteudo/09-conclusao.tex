@@ -23,13 +23,13 @@ sai com granularidade de semana. A mudança no esquema do kw se limitou a uma
 coluna aditiva, que serve de fila de envio, e outras três ficaram como
 proposta.
 
-A demonstração de ponta a ponta rodou com o kw, o kw\_tele, o Collector e o
+A validação de ponta a ponta rodou com o kw, o kw\_tele, o Collector e o
 backend próprio reais e dados de uso simulados de 30 instalações
 (Capítulo~\ref{cap:validacao}). O que o backend guardou coincidiu com o que as
 instalações marcaram como enviado, mesmo depois de um novo
 pedido de envio e de uma falha com o backend parado. As consultas
 responderam a perguntas dadas como parâmetro, sem código novo, e devolveram só
-agregados. A lista de módulos, a fonte nova da demonstração, passou pelo
+agregados. A lista de módulos, a fonte nova da validação, passou pelo
 caminho sem código próprio no kw\_tele, no Collector ou no backend e foi
 cruzada com a execução do \texttt{kw build} numa consulta. Nos estados
 medidos, o disparador de envio acrescentou a cada comando medianas entre 1,12
