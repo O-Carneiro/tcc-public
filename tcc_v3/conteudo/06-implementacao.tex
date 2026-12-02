@@ -4,7 +4,7 @@
 
 \label{cap:implementacao}
 
-O Capítulo~\ref{cap:solucao} disse o que cada componente faz e por quê; este
+O Capítulo~\ref{cap:solucao} disse o que cada componente faz e por quê. Este
 mostra onde cada um está no código, para quem quiser abrir os repositórios e
 acompanhar. O código está em dois repositórios: o \textit{fork} do kw, na branch
 de telemetria \citep{kwfork_telemetry}, e o kw\_telemetry, com o kw\_tele, a
@@ -25,7 +25,7 @@ backend, e termina nos testes.
 A telemetria entra no kw pela função \texttt{kw}, no script de mesmo nome na
 raiz do repositório, que recebe todo comando que o usuário digita
 (Programa~\ref{prog:entrada}). A branch acrescenta ao kw cerca de 3,8 mil linhas
-em 30 arquivos, das quais 2,9 mil são testes; do resto, a maior parte é o
+em 30 arquivos, das quais 2,9 mil são testes. Do resto, a maior parte é o
 disparador, \texttt{src/lib/telemetry.sh}, e o comando \texttt{kw telemetry},
 \texttt{src/telemetry.sh}.
 
@@ -107,7 +107,7 @@ O passo 1, na linha~\ref{lin:gate-1}, deixa o próprio \texttt{kw telemetry} de
 fora. O passo 2, na linha~\ref{lin:gate-2}, volta se o kw\_tele não está
 instalado. No passo 3, nas linhas~\ref{lin:gate-3} a~\ref{lin:gate-3b}, o
 consentimento \texttt{no} volta sem fazer nada, e o \texttt{ask} faz a pergunta
-na saída de erro e volta; a pergunta só aparece quando há um terminal. O passo
+na saída de erro e volta. A pergunta só aparece quando há um terminal. O passo
 4, na linha~\ref{lin:gate-4}, deixa de fora o kw sem comando e as ações que não
 registram uso: ajuda, manual e versão.
 
@@ -174,7 +174,7 @@ a última tentativa e se o tempo mínimo passou desde o último disparo. O passo
 envio bem-sucedido. Senão, o passo 7, nas linhas~\ref{lin:tempo-7}
 a~\ref{lin:tempo-7fim}, conta os pendentes, até o tamanho de um lote, e
 dispara se eles já enchem um. A contagem abre o banco só para leitura e espera
-por ele no máximo 100 milissegundos; qualquer erro faz o disparador voltar sem
+por ele no máximo 100 milissegundos. Qualquer erro faz o disparador voltar sem
 disparar.
 
 Disparar é tarefa de \texttt{telemetry\_spawn\_upload}
@@ -368,7 +368,7 @@ documento e \texttt{urllib} para o envio. O usuário não o chama diretamente, p
 cada comando do \texttt{kw telemetry} chama um subcomando do kw\_tele
 (Tabela~\ref{tab:comandos-telemetria}). O código é empacotado num
 arquivo executável, com o \texttt{zipapp} do Python \citep{python310_zipapp},
-e é esse arquivo que o \texttt{setup.sh} instala; como construir e instalar
+e é esse arquivo que o \texttt{setup.sh} instala. Como construir e instalar
 está no README do repositório.
 
 \input{figuras/tab-comandos-telemetria}
@@ -415,7 +415,7 @@ A decisão é a da Seção~\ref{sec:banco-local}, na linha~\ref{lin:ref-ext}. Um
 tabela só é extensão se a sua coluna \texttt{id} é chave estrangeira para
 \texttt{event}. Cada coluna da extensão vira um atributo, exceto o próprio
 \texttt{id}, que já vai no evento, e as que a função \texttt{include} deixa de
-fora (linha~\ref{lin:ref-include}); hoje, ela deixa de fora só a marca de
+fora (linha~\ref{lin:ref-include}). Hoje, ela deixa de fora só a marca de
 envio. O nome do atributo é \texttt{kw.<tabela>.<coluna>}, com o valor como
 está (linha~\ref{lin:ref-valor}). A exceção começa na
 linha~\ref{lin:ref-nome}, em que uma coluna que aponta para o \texttt{id} de uma
@@ -566,7 +566,7 @@ def mark_sent(conn, marks, now):
 \end{programruledcaption}
 
 A gravação é uma transação curta (linha~\ref{lin:marca-with}), e quem a chama
-só chega aqui depois da resposta de sucesso; nenhuma transação fica aberta
+só chega aqui depois da resposta de sucesso. Nenhuma transação fica aberta
 durante a requisição. A atualização confere, além do identificador, a data e
 a hora de cada evento, em bytes (linha~\ref{lin:marca-date} e a seguinte).
 Conferir o conteúdo, e não só o identificador, é a defesa contra o
@@ -694,7 +694,7 @@ recebimento também sai com granularidade de semana
 linha~\ref{lin:sto-commit}, e o \texttt{INSERT OR IGNORE} da
 linha~\ref{lin:sto-ignore} faz um registro repetido não entrar de novo. Só
 depois do \texttt{commit} o backend responde com sucesso
-(linha~\ref{lin:sto-200}); se o banco falha, a transação é desfeita e a
+(linha~\ref{lin:sto-200}). Se o banco falha, a transação é desfeita e a
 resposta é um erro (linha~\ref{lin:sto-503}). A coluna \texttt{dedupe\_key}
 guarda a chave de repetição. Ficam de fora do trecho a descompressão, o
 desfazer em qualquer outro erro e o registro do lote na saída do programa.
@@ -714,7 +714,7 @@ Figura~\ref{fig:consulta}, e o começo da resposta.
 
 \begin{programruledcaption}{Uma consulta à rota de agrupamento e o começo da resposta, no
     formato que \texttt{server/\allowbreak{}sink/\allowbreak{}app.py} devolve \citep{kwtelemetry_repo}, formatado para leitura. Valores
-    ilustrativos; os demais grupos omitidos.
+    ilustrativos. Os demais grupos foram omitidos.
     \label{prog:consulta}}
 \begin{lstlisting}[style=wider]
 $ curl -s --get localhost:8000/analysis/query \
@@ -748,7 +748,7 @@ backend devolve.
 Os dois serviços sobem juntos com o Docker Compose, configurado em
 \texttt{server/docker-compose.yml}: o Collector na porta 4318 e o backend na
 8000. Por padrão, as duas portas ficam ligadas só ao endereço local da
-máquina; expor o caminho à rede é uma variável, e nenhuma das rotas tem
+máquina. Expor o caminho à rede é uma variável, e nenhuma das rotas tem
 autenticação nem TLS (Seção~\ref{sec:prox-seguranca}). O Collector só sobe
 depois de a rota de saúde do backend responder. A validação de ponta a
 ponta do Capítulo~\ref{cap:validacao} usa essa mesma montagem.
@@ -758,7 +758,7 @@ ponta do Capítulo~\ref{cap:validacao} usa essa mesma montagem.
 
 Cada componente tem a sua suíte de testes, na ferramenta do próprio projeto.
 As do kw usam o \texttt{shunit2}, como o resto do kw, e rodam numa máquina
-Linux, porque o kw só funciona nesse sistema; as do kw\_tele e do backend usam
+Linux, porque o kw só funciona nesse sistema. As do kw\_tele e do backend usam
 o \texttt{pytest} (Programa~\ref{prog:rodar}). O caminho inteiro, do kw à
 consulta, fica para o Capítulo~\ref{cap:validacao}.
 

@@ -23,7 +23,7 @@ local, como já fazia (Seções~\ref{sec:funcionalidades}
 e~\ref{sec:banco-local}). Um programa separado, o kw\_tele, lê o que ainda não
 foi enviado e o manda por OTLP sobre HTTP, com corpo JSON, a um Collector. O
 Collector repassa os registros a um backend próprio, escrito para este
-trabalho, que os grava num banco SQLite e só então confirma o recebimento; a
+trabalho, que os grava num banco SQLite e só então confirma o recebimento. A
 confirmação volta pelo mesmo caminho até o kw\_tele, como mostra a
 Seção~\ref{sec:backend}. O mesmo backend próprio responde às consultas, lendo desse
 banco (Seção~\ref{sec:consulta}).
@@ -32,7 +32,7 @@ banco (Seção~\ref{sec:consulta}).
   \centering
   \resizebox{\textwidth}{!}{\input{figuras/fig-arquitetura-caminho}}
   \caption{Caminho dos dados, da máquina de quem usa o kw até a consulta. A
-    linha vertical marca a fronteira de confiança; a seta pontilhada é a
+    linha vertical marca a fronteira de confiança. A seta pontilhada é a
     confirmação, que volta pelo mesmo caminho depois que o backend próprio
     grava os registros.}
   \label{fig:arquitetura-caminho}
@@ -58,7 +58,7 @@ Seção~\ref{sec:backend}, e a consulta, na Seção~\ref{sec:consulta}.
 A fronteira de confiança, a linha entre o que o usuário controla e o que
 outros recebem, é a máquina de quem usa o kw. Do lado de dentro estão o banco
 do kw, a configuração e o kw\_tele, que roda como o próprio usuário. O único
-ponto em que o dado cruza a fronteira é o envio do kw\_tele ao Collector; dali em diante, tudo fica do lado do servidor, e nenhum componente ali sabe o
+ponto em que o dado cruza a fronteira é o envio do kw\_tele ao Collector. Dali em diante, tudo fica do lado do servidor, e nenhum componente ali sabe o
 que cada usuário escolheu.
 
 Por isso, a privacidade é aplicada no cliente, antes de o dado sair da
@@ -71,7 +71,7 @@ malformada, guardada à parte como chegou, fica fora dessa redução
 (Seção~\ref{sec:prox-privacidade}). Os detalhes de cada
 mecanismo estão nas Seções~\ref{sec:impl-kw} a~\ref{sec:impl-backend}.
 
-As duas pontas têm bancos separados. O do kw segue o esquema do kw; o do
+As duas pontas têm bancos separados. O do kw segue o esquema do kw. O do
 backend é genérico e não sabe nada sobre o kw, porque guarda os atributos que
 chegam sem conhecê-los de antemão. Essa separação é o que sustenta a
 extensibilidade do sistema, discutida na Seção~\ref{sec:extensibilidade}.
@@ -158,7 +158,7 @@ inclusive os de ajuda e de versão, que não registram uso.
 
 O disparador decide que é hora de enviar quando venceu o intervalo desde o
 último envio bem-sucedido ou quando há eventos pendentes
-demais, para que quem usa muito o kw não acumule uma fila grande; entre um
+demais, para que quem usa muito o kw não acumule uma fila grande. Entre um
 disparo e outro há também um intervalo de tempo mínimo, que cresce quando os
 envios falham. O Go faz algo parecido, ao enviar seus relatórios uma vez por semana
 (Seção~\ref{sec:precedentes}).
@@ -167,7 +167,7 @@ envios falham. O Go faz algo parecido, ao enviar seus relatórios uma vez por se
   \centering
   \input{figuras/fig-disparador}
   \caption{O que o disparador decide antes de cada comando do kw. Toda saída
-    termina no comando; só a pergunta do consentimento espera o usuário, e o
+    termina no comando. Só a pergunta do consentimento espera o usuário, e o
     envio corre em segundo plano.}
   \label{fig:disparador}
 \end{figure}
@@ -178,12 +178,12 @@ da resposta vão junto, pode excluir campos do envio e pode mudar de ideia a
 qualquer momento. Tudo isso é aplicado no cliente
 (Seção~\ref{sec:arquitetura}), e cada resposta possível equivale a um comando
 da Tabela~\ref{tab:comandos-telemetria}. O único momento em que o disparador espera o usuário é a pergunta de
-consentimento, e só quando há um terminal para respondê-la; as demais
-verificações são consultas locais curtas; em todos os casos, ele termina deixando o comando
+consentimento, e só quando há um terminal para respondê-la. As demais
+verificações são consultas locais curtas. Em todos os casos, ele termina deixando o comando
 seguir, e um problema na telemetria nunca impede um comando do kw de rodar.
 
 Quando é hora de enviar, o disparador não envia. Ele dispara o kw\_tele em
-segundo plano, com prazo, desligado do terminal, e deixa o comando seguir; o
+segundo plano, com prazo, desligado do terminal, e deixa o comando seguir. O
 comando não espera pelo envio. Um backend parado não pode segurar, por
 exemplo, uma compilação do kernel. Uma falha no envio vira um estado guardado
 na máquina, e não um erro do comando, e o disparador o lê na vez seguinte.
@@ -201,8 +201,8 @@ linhas só depois de o backend confirmar que as gravou
 (Seção~\ref{sec:backend}). A fila de envio é a própria marca no banco do kw, e
 não uma fila na memória do programa. Se o backend recusa um lote pelo
 conteúdo, o kw\_tele divide o lote até isolar a linha recusada, que fica
-pendente para a próxima execução, e segue com as demais; ao fim, a execução
-conta como falha, para que a linha seja tentada de novo; qualquer outra falha
+pendente para a próxima execução, e segue com as demais. Ao fim, a execução
+conta como falha, para que a linha seja tentada de novo. Qualquer outra falha
 interrompe a execução, que é refeita numa vez seguinte. O programa não conhece
 as colunas de antemão. Ele as lê do banco, o que é a base do argumento da
 Seção~\ref{sec:extensibilidade}.
@@ -210,7 +210,7 @@ Seção~\ref{sec:extensibilidade}.
 \begin{figure}[!ht]
   \centering
   \resizebox{\textwidth}{!}{\input{figuras/fig-kwtele-execucao}}
-  \caption{Uma execução do kw\_tele. As setas pontilhadas atravessam a rede; um
+  \caption{Uma execução do kw\_tele. As setas pontilhadas atravessam a rede. Um
     lote recusado pelo conteúdo é dividido até isolar a linha recusada, que fica
     pendente.}
   \label{fig:kwtele-execucao}
@@ -222,7 +222,7 @@ telemetria não pode atrasar nem quebrar um comando. Disso decorrem duas
 escolhas. A primeira é não usar o SDK do OpenTelemetry no cliente. O SDK traz
 instrumentação e convenções prontas, mas, no SDK de Python com processamento
 em lote, quem envia não sabe se o envio chegou, e este design precisa marcar
-cada linha como enviada só depois da confirmação; além disso, o SDK traria
+cada linha como enviada só depois da confirmação. Além disso, o SDK traria
 dependências que o cliente evita. A comparação, com as fontes, está nas
 Seções~\ref{sec:alternativas} e~\ref{sec:limites-otel}; o caminho síncrono do
 SDK não foi avaliado.
@@ -296,8 +296,8 @@ semana, e o atributo da data passa a ser a segunda-feira daquela semana. A
 hora e a marca de envio não saem, e com elas fica na máquina o horário de
 trabalho do usuário. A redução não é configurável, e, quando a data guardada não é legível, o tempo
 sai como desconhecido e a data não é enviada. O modelo de \textit{logs} prevê
-nesse campo o instante em que o evento ocorreu \citep{otel_logs_data_model};
-levar o instante da semana é um desvio deliberado, e um evento perto da virada
+nesse campo o instante em que o evento ocorreu \citep{otel_logs_data_model}.
+Levar o instante da semana é um desvio deliberado, e um evento perto da virada
 da semana em UTC pode cair na semana vizinha, limite retomado na
 Seção~\ref{sec:banco-local}.
 
@@ -308,14 +308,14 @@ atributo das convenções do OpenTelemetry, que marcam os quatro últimos como
 estáveis
 \citep{otel_semconv_resource_v1_45_0, otel_semconv_registry_service_v1_45_0}. O identificador da instalação é
 aleatório, criado quando o usuário aceita enviar, como as convenções
-recomendam \citep{otel_semconv_registry_service_v1_45_0}; ele serve para contar
+recomendam \citep{otel_semconv_registry_service_v1_45_0}. Ele serve para contar
 instalações e separar os repetidos de cada uma, sem relação com o usuário ou a
 máquina. O cliente se identifica como
 kw\_tele, e não pelo nome que as convenções reservam ao SDK oficial
 \citep{otel_semconv_resource_v1_45_0}. Cada registro leva também o momento do
 envio, como momento da observação, igualmente com granularidade de semana. O documento segue por HTTP, com corpo JSON, para o Collector
 (Figura~\ref{fig:requisicao-otlp}). Cada evento vira um
-registro de \textit{log} porque é um fato com tempo e atributos; contar e
+registro de \textit{log} porque é um fato com tempo e atributos. Contar e
 agrupar fica para o backend.
 
 \begin{figure}[!ht]
@@ -327,7 +327,7 @@ agrupar fica para o backend.
 \end{figure}
 
 Na tradução, o evento virou o registro, cada coluna virou um atributo e a
-tabela virou o tipo; pediram adaptação o tempo, as colunas de nomes, o
+tabela virou o tipo. Pediram adaptação o tempo, as colunas de nomes, o
 identificador do evento e o nível de severidade. O que o kw não guarda, o fuso
 e a versão do esquema, e o identificador que pode ser reaproveitado são o
 assunto da Seção~\ref{sec:banco-local}.
@@ -344,8 +344,8 @@ bancos existem, como o do ClickHouse, que está só na distribuição
 \textit{contrib}, em estágio beta para \textit{logs}
 \citep{otelcol_contrib_clickhouse_metadata_0_121_0}. Nenhum exportador que
 grave em SQLite foi encontrado na árvore dessa versão. Por isso este trabalho pôs um backend próprio depois do
-Collector, e a divisão de papéis ficou assim: o Collector é a parte exposta
-aos clientes, que recebe o protocolo e se protege de picos de carga; o backend
+Collector, e a divisão de papéis ficou assim. O Collector é a parte exposta
+aos clientes, que recebe o protocolo e se protege de picos de carga. O backend
 fica atrás dele, separa, guarda e confirma, e serve a consulta
 (Seção~\ref{sec:consulta}). Na leitura deste trabalho, é essa divisão que
 deixa ao código escrito aqui só o que é específico do caminho.
@@ -408,7 +408,7 @@ contando à parte os que não são.
   \centering
   \input{figuras/fig-esquema-backend}
   \caption{O banco do backend próprio. Os atributos de cada registro ficam
-    juntos num documento JSON; não há coluna por atributo nem tabela por
+    juntos num documento JSON. Não há coluna por atributo nem tabela por
     fonte.}
   \label{fig:esquema-backend}
 \end{figure}
@@ -416,16 +416,16 @@ contando à parte os que não são.
 Em seguida, o backend reduz de novo a granularidade do tempo à semana nos
 registros que guarda, para
 que a regra valha também contra um cliente antigo ou de outra origem
-(Seção~\ref{sec:mapeamento}); o Collector, como vem, não altera o tempo, e por
+(Seção~\ref{sec:mapeamento}). O Collector, como vem, não altera o tempo, e por
 isso a regra fica no backend. É a única regra por campo aplicada no Collector
 ou no backend. Com o tempo já reduzido, o backend calcula para cada registro
 uma chave de repetição. Um registro com identificador de evento, como os que o
 kw\_tele envia, é reconhecido pela instalação, pelo seu corpo e por esse
-identificador; como o tempo deixou de distinguir um evento de outro, é o
+identificador. Como o tempo deixou de distinguir um evento de outro, é o
 identificador que faz esse papel.
 
 Por fim, o backend grava o lote inteiro de uma vez, ignorando os registros
-cuja chave já existe, e só então responde com sucesso; um reenvio, portanto,
+cuja chave já existe, e só então responde com sucesso. Um reenvio, portanto,
 não duplica nada. Se a gravação falha, ele responde com erro, e nada daquele
 lote conta como recebido. Essa ordem é o que sustenta a cadeia de confirmação de ponta a ponta
 (Figura~\ref{fig:confirmacao}). O kw\_tele só marca uma linha como enviada quando recebe uma
@@ -436,10 +436,10 @@ quer dizer que o lote foi gravado, com o que não coube no formato guardado à
 parte.
 
 Se o backend está parado, o Collector devolve erro, o kw\_tele não marca nada
-e as linhas continuam pendentes; o próximo envio as manda de novo, e o
+e as linhas continuam pendentes. O próximo envio as manda de novo, e o
 descarte de repetidos garante que um reenvio depois de uma falha parcial não
 duplica registros. O padrão do exportador do Collector é ligar fila e novas
-tentativas \citep{otel_collector_exporterhelper_v0_121_0}; elas foram
+tentativas \citep{otel_collector_exporterhelper_v0_121_0}. Elas foram
 desligadas aqui para que a resposta de sucesso só venha depois da gravação.
 Uma fila persistente no Collector, alternativa para uso em produção, não foi
 construída.
@@ -448,7 +448,7 @@ construída.
   \centering
   \resizebox{\textwidth}{!}{\input{figuras/fig-confirmacao}}
   \caption{A confirmação. O kw\_tele só marca o lote como enviado depois que o
-    sucesso volta do backend próprio, pelo Collector; com o backend parado, as
+    sucesso volta do backend próprio, pelo Collector. Com o backend parado, as
     linhas ficam pendentes.}
   \label{fig:confirmacao}
 \end{figure}
@@ -459,7 +459,7 @@ construída.
 O caminho descrito até aqui termina numa linha gravada pelo backend, e essas
 linhas só servem se puderem ser lidas. O artigo do kw lista como alvos de
 medição, por exemplo, em que hardware se compila e quem está sobrecarregado na
-hierarquia de mantenedores (Seção~\ref{sec:dados-de-uso}); outros autores vão
+hierarquia de mantenedores (Seção~\ref{sec:dados-de-uso}). Outros autores vão
 querer outras coisas, e o backend não sabe de antemão que tipos de registro nem
 que atributos vão chegar (Seção~\ref{sec:backend}). Por isso nenhuma consulta é
 escrita para uma fonte, e a pergunta chega como parâmetro. O backend próprio, o
@@ -484,7 +484,7 @@ que o primeiro registro dele é gravado, e os seus atributos, na segunda
 (Seção~\ref{sec:extensibilidade}).
 
 A terceira rota recebe um tipo e agrupa os seus registros pelos atributos
-pedidos; se pedido, também resume uma medida numérica, como a duração de uma
+pedidos. Se pedido, também resume uma medida numérica, como a duração de uma
 execução. Os grupos podem ainda ser separados por semana, a granularidade com
 que o tempo chega, e por instalação. A instalação aparece como um rótulo de ordem, e não com o seu identificador. Antes
 de agrupar, a consulta pode restringir os registros a um valor de atributo e a
@@ -496,7 +496,7 @@ Como cada fonte é um tipo separado, uma pergunta que cruza fontes precisa
 juntar os registros. A terceira rota aceita outros tipos para juntar ao
 pedido, ligando os registros do mesmo evento pela instalação e pelo identificador do
 evento, que o cliente envia em todo registro e que o usuário não pode excluir
-(Seção~\ref{sec:mapeamento}); um registro sem instalação ou sem esse
+(Seção~\ref{sec:mapeamento}). Um registro sem instalação ou sem esse
 identificador não se junta a nenhum outro.
 Com os dados da validação, a contagem de módulos vem dos registros da lista
 de módulos e o estado da execução vem dos de execução. Juntando os dois tipos,
@@ -508,7 +508,7 @@ A consulta só devolve agregados. Nenhuma rota devolve um registro individual
 nem o identificador real de uma instalação, e os registros brutos ficam com
 quem opera o backend. Ela também não traz painel nem gráfico. A resposta é um documento JSON, para
 ser lida por um programa ou levada a uma ferramenta de análise, que também
-poderia ler o mesmo banco SQLite; na leitura deste trabalho, é o mínimo para
+poderia ler o mesmo banco SQLite. Na leitura deste trabalho, é o mínimo para
 responder a uma pergunta sem escrever código para ela. A falta de autenticação
 nas rotas e a de supressão de grupos pequenos são limites tratados nas
 Seções~\ref{sec:prox-seguranca} e~\ref{sec:prox-privacidade}, respectivamente, e a consulta sobre dados de várias
@@ -535,7 +535,7 @@ gravada, porque a redução da granularidade só vale para as colunas do evento
 \input{figuras/tab-extensao}
 
 No backend próprio, os atributos de cada registro são guardados juntos, num
-documento JSON, e não numa coluna para cada um; a tabela de registros não
+documento JSON, e não numa coluna para cada um. A tabela de registros não
 depende, assim, de que atributos chegam nem de como se chamam
 (Figura~\ref{fig:esquema-backend}). A consulta descobre nos próprios dados os
 tipos de registro e os atributos que existem, recebendo o nome do atributo como

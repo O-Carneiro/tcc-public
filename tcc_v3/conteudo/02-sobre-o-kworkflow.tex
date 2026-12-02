@@ -15,7 +15,7 @@ que o kw faz do próprio uso e a base local onde ele fica.
 O kernel Linux é desenvolvido por milhares de pessoas ao mesmo tempo. Na
 versão 7.3, lançada em outubro de 2026, 3.021 desenvolvedores contribuíram
 com mais de 18 mil \textit{commits}, que acrescentaram cerca de 650 mil linhas
-líquidas ao código; 807 dessas pessoas nunca haviam contribuído antes
+líquidas ao código. Dessas pessoas, 807 nunca haviam contribuído antes
 \citep{corbet2026stats73}. Nenhuma pessoa consegue revisar esse volume
 sozinha, e por isso o projeto é dividido em subsistemas. Cada subsistema
 cuida de uma parte do código, como a gerência de memória, a pilha de rede ou
@@ -38,7 +38,7 @@ que os níveis de baixo já fizeram esse trabalho.
   \centering
   \resizebox{\textwidth}{!}{\input{figuras/fig-caminho-patch}}
   \caption{Caminho de uma alteração até a \textit{mainline}. Adaptado de
-    \citet{kroah2018kerneldev}, sob licença CC BY-SA~4.0; a faixa da
+    \citet{kroah2018kerneldev}, sob licença CC BY-SA~4.0. A faixa da
     interface contribuidor--mantenedor foi acrescentada nesta adaptação.}
   \label{fig:caminho-patch}
 \end{figure}
@@ -128,7 +128,7 @@ de trabalho. A Tabela~\ref{tab:comandos-kw} reúne alguns comandos de cada
 grupo. Para ter uma ideia do que o kw economiza, compilar o
 kernel para um processador ARM a partir de um computador x86, com todos os
 núcleos e uma \textit{flag} de compilação, exige uma linha de \texttt{make}
-com quatro parâmetros; depois de configurado uma vez, o kw reduz isso a
+com quatro parâmetros. Depois de configurado uma vez, o kw reduz isso a
 \texttt{kw build} \citep{tadokoro2025kw}.
 
 \input{figuras/tab-comandos-kw}
@@ -163,7 +163,7 @@ O projeto começou em maio de 2017, como um conjunto de \textit{scripts} para
 compilar e instalar o kernel, e com o tempo se tornou uma ferramenta que cobre
 o fluxo inteiro \citep{kworkflowrepo, neto2022kw}. O desenvolvimento acontece
 no GitHub. As contribuições entram por \textit{pull request} na
-\textit{branch} \texttt{unstable}, e a \textit{branch} \texttt{master} recebe
+branch \texttt{unstable}, e a branch \texttt{master} recebe
 as versões estáveis \citep{neto2022kw}. O artigo do kw credita o software a
 Rodrigo Siqueira, David Tadokoro e Matheus Tavares \citep{tadokoro2025kw}.
 Boa parte da evolução recente veio de trabalhos de conclusão de curso do
@@ -248,7 +248,7 @@ Modules_deploy     4 00:00:27 00:00:18 00:00:21
 List               5 00:00:03 00:00:02 00:00:02
 Uninstall          2 00:00:05 00:00:04 00:00:04
 \end{lstlisting}
-  \caption{Exemplo de saída do \texttt{kw report}. O formato é o do kw; os
+  \caption{Exemplo de saída do \texttt{kw report}. O formato é o do kw. Os
     valores são ilustrativos.}
   \label{prog:report}
 \end{program}
@@ -265,7 +265,7 @@ foi criado.
 O esquema trata cada uso do kw como um evento ocorrido numa data e
 hora \citep{neto2022kw}. A tabela \texttt{event} guarda essa data e hora, e a
 tabela \texttt{executed} a estende, com a mesma chave, para dizer qual
-operação rodou, quanto tempo levou e em que estado terminou; os nomes das
+operação rodou, quanto tempo levou e em que estado terminou. Os nomes das
 operações e dos estados ficam em tabelas próprias
 (Figura~\ref{fig:esquema-kw}). A mesma tabela \texttt{event} serve de base
 para as sessões do cronômetro de foco, que não entram aqui. O código do kw
@@ -292,7 +292,7 @@ três voltam no Capítulo~\ref{cap:solucao}.
 
 A primeira é que o identificador
 de cada evento cresce na ordem de inserção, o que permite saber o que já foi
-lido; como a coluna não é declarada com \texttt{AUTOINCREMENT}, o SQLite pode
+lido. Como a coluna não é declarada com \texttt{AUTOINCREMENT}, o SQLite pode
 reaproveitar o identificador de um evento apagado, embora nenhum código do kw
 apague eventos hoje. A segunda é que data e hora são guardadas como texto, em
 colunas separadas, no horário local e sem fuso. A terceira é que o esquema não
