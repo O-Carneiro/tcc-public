@@ -481,10 +481,12 @@ pela rota de consulta, e o resultado não diz nada sobre o kw.
 \begin{figure}[!ht]
   \centering
   \includegraphics{figuras/fig-val-falha-modulo.pdf}
-  \caption{Distribuição da taxa de falha por módulo nas execuções do
-    \texttt{kw build}. As barras mostram os 795 módulos não plantados, e os
-    cinco módulos plantados como propensos a falha estão marcados à parte. A
-    linha tracejada é a média dos não plantados. Dados simulados, com a relação
+  \caption{Taxa de falha dos módulos de maior taxa nas execuções do
+    \texttt{kw build}, com as falhas e as execuções de cada módulo sobre a
+    barra. As barras escuras são os cinco módulos plantados como propensos a
+    falha, e as claras, os cinco não plantados de maior taxa. A barra hachurada
+    é a média dos outros 790 módulos, de 52 a 97 execuções cada, e a linha
+    tracejada é a média dos 795 não plantados. Dados simulados, com a relação
     entre módulo e falha plantada pelo gerador (semente 42, 30 instalações).}
   \label{fig:val-falha-modulo}
 \end{figure}
@@ -500,8 +502,8 @@ contagem por módulo é feita depois da exportação, fora do sistema, separando
 cada lista nos seus nomes e somando os registros de cada nome, os de falha à
 parte.
 
-A Figura~\ref{fig:val-falha-modulo} mostra a taxa de falha de 800 módulos nas
-272 execuções do \texttt{kw build} com nomes de módulos, das quais 51 falharam.
+A Figura~\ref{fig:val-falha-modulo} mostra os dez módulos de maior taxa de
+falha e a média dos outros 790, nas 272 execuções do \texttt{kw build} com nomes de módulos, das quais 51 falharam.
 Um módulo fictício do teste de envio, que nunca falhou, fica fora da figura. As outras 37
 execuções ficam de fora, 18 da instalação que excluiu o campo e 19 com
 a lista de módulos vazia. Os cinco módulos de maior taxa de falha são exatamente
