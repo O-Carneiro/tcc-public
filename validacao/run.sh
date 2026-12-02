@@ -94,7 +94,7 @@ COLLECTOR_PORT="${COLLECTOR_PORT:-$(free_port 14318)}"
 [ "$SINK_PORT" != "$COLLECTOR_PORT" ] || COLLECTOR_PORT="$(free_port $((COLLECTOR_PORT + 1)))"
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/kwvalidacao.XXXXXX")"
-# kw dates events in local time; the UTC day can be the earlier one, so take the smaller.
+# The install without history uses the real clock (TZ=UTC); take the smaller of the local and UTC day to be safe.
 RUN_DAY="$(printf '%s\n' "$(date +%F)" "$(date -u +%F)" | sort | head -n 1)"
 DB="$WORK/data/telemetry.db"
 SINK="http://127.0.0.1:$SINK_PORT"
