@@ -1,0 +1,704 @@
+% Slides da defesa. Cada quadro é um tikzpicture sobre a página de 16 x 9 cm, com coordenadas absolutas:
+% para mover algo, mude o par (x,y). Origem no canto inferior esquerdo. Compilar: latexmk -pdf apresentacao.tex
+\documentclass[aspectratio=169]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage[sfdefault]{inter}
+\usepackage[scale=0.92]{roboto-mono}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=white}
+
+\definecolor{tinta}{HTML}{1B1B1F}
+\definecolor{cinza}{HTML}{5F6368}
+\definecolor{claro}{HTML}{E8EAED}
+\definecolor{destaque}{HTML}{1A4D8F}
+\definecolor{ressalva}{HTML}{A64B00}
+\definecolor{vermelho}{HTML}{C5221F}
+\newcommand{\ret}{.\kern0pt.\kern0pt.}
+\definecolor{laranja}{HTML}{B35900}
+\definecolor{rosa}{HTML}{C2186A}
+\definecolor{verde}{HTML}{1E7B34}
+\definecolor{roxo}{HTML}{8430CE}
+
+% escala tipográfica
+\newcommand{\Fz}{\fontsize{20}{24}\selectfont}
+\newcommand{\Tz}{\fontsize{15.5}{18.5}\selectfont}
+\newcommand{\Sz}{\fontsize{10.5}{13}\selectfont}
+\newcommand{\Rz}{\fontsize{8.8}{10.8}\selectfont}
+\newcommand{\Dz}{\fontsize{8.4}{11.5}\selectfont\ttfamily}
+
+\tikzset{
+  every node/.style={color=tinta, align=center, inner sep=3pt},
+  caixa/.style={draw=tinta, line width=0.8pt, rounded corners=4pt, fill=white, font=\Sz},
+  apagada/.style={draw=cinza, line width=0.5pt, rounded corners=4pt, fill=claro, font=\Sz, text=cinza},
+  foco/.style={draw=destaque, line width=1.4pt, rounded corners=4pt, fill=destaque, font=\Sz\bfseries, text=white},
+  forte/.style={caixa, line width=1.8pt},
+  seta/.style={-{Latex[length=2.2mm]}, line width=1pt, draw=tinta},
+  tracejada/.style={seta, dashed},
+  leg/.style={font=\Rz, text=cinza},
+  txt/.style={font=\Sz, anchor=west, align=left},
+  dado/.style={font=\Dz, anchor=north west, align=left},
+}
+
+% \begin{slide}{título} ... \end{slide}
+\newenvironment{slide}[1]{%
+  \begin{tikzpicture}[remember picture, overlay, shift={(current page.south west)}, x=1cm, y=1cm]
+    \path[use as bounding box] (0,0) rectangle (16,9);
+    \node[anchor=north west, align=left, font=\Tz\bfseries, text width=14.6cm] at (0.6,8.7) {#1};
+    \node[leg, anchor=east] at (15.6,0.35) {\insertframenumber};
+}{\end{tikzpicture}}
+
+\newcommand{\rodape}[1]{\node[leg, anchor=west, align=left] at (0.6,0.35) {#1};}
+\newcommand{\selo}[3][anchor=center]{\node[#1, draw=ressalva, line width=0.5pt, rounded corners=2pt,
+  text=ressalva, font=\fontsize{6.5}{8}\selectfont, inner sep=2pt] at (#2) {#3};}
+
+% minimapa do caminho: \mapa{estilo kw}{kw.db}{kw_tele}{Collector}{backend}{consulta}
+% cilindro de banco: \banco{nome}{x}{y}{preenchimento}{traço}{cor do texto}{rótulo}
+\newcommand{\banco}[7]{%
+  \fill[#4] (#2-0.75,#3+0.2) -- (#2-0.75,#3-0.2) arc (180:360:0.75 and 0.09) -- (#2+0.75,#3+0.2) arc (0:180:0.75 and 0.09);
+  \draw[#5, line width=0.7pt] (#2-0.75,#3+0.2) -- (#2-0.75,#3-0.2) arc (180:360:0.75 and 0.09) -- (#2+0.75,#3+0.2);
+  \draw[#5, line width=0.7pt] (#2,#3+0.2) ellipse (0.75 and 0.09);
+  \node[font=\Rz\bfseries, text=#6, inner sep=0pt] at (#2,#3-0.1) {#7};
+  \node[inner sep=0pt, minimum width=1.5cm, minimum height=0.58cm] (#1) at (#2,#3) {};}
+\def\estfoco{foco}
+
+\newcommand{\mapa}[6]{%
+  \foreach \x/\n/\r/\e in {1.7/a/kw/#1, 6.7/c/kw\_tele/#3, 9.45/d/Collector/#4,
+                          11.95/e/backend/#5, 14.45/f/consulta/#6}
+    {\node[\e, minimum width=1.95cm, minimum height=0.55cm, font=\Rz\bfseries] (m\n) at (\x,7.55) {\r};}
+  \def\est{#2}\ifx\est\estfoco \banco{mb}{4.2}{6.68}{destaque}{destaque}{white}{kw.db}
+  \else \banco{mb}{4.2}{6.68}{claro}{cinza}{cinza}{kw.db}\fi
+  \def\est{#5}\ifx\est\estfoco \banco{mg}{11.95}{6.68}{destaque}{destaque}{white}{SQLite}
+  \else \banco{mg}{11.95}{6.68}{claro}{cinza}{cinza}{SQLite}\fi
+  \draw[{Latex[length=1.6mm]}-{Latex[length=1.6mm]}, draw=cinza, line width=0.6pt] (ma.south) |- (mb.west);
+  \draw[{Latex[length=1.6mm]}-{Latex[length=1.6mm]}, draw=cinza, line width=0.6pt] (mc.south) |- (mb.east);
+  \foreach \a/\b in {c/d,d/e,f/e,e/g} {\draw[seta, draw=cinza, line width=0.6pt] (m\a) -- (m\b);}
+  \draw[dashed, line width=1pt, draw=tinta] (8.07,6.4) -- (8.07,7.9);
+}
+
+\newcommand{\notebook}[3]{% \notebook{x}{y}{escala}
+  \begin{scope}[shift={(#1,#2)}, scale=#3]
+    \draw[line width=0.9pt, rounded corners=1.5pt] (-0.5,0) rectangle (0.5,0.65);
+    \draw[line width=1.2pt] (-0.65,-0.08) -- (0.65,-0.08);
+  \end{scope}}
+
+\newcommand{\pessoa}[2]{% \pessoa{x}{y}
+  \draw[line width=1.2pt] (#1,#2+0.62) circle (0.2);
+  \draw[line width=1.2pt, rounded corners=5pt] (#1-0.38,#2-0.1) -- (#1-0.38,#2+0.35) -- (#1+0.38,#2+0.35) -- (#1+0.38,#2-0.1);}
+
+\begin{document}\shorthandoff{"}\hyphenpenalty=10000 \exhyphenpenalty=10000
+
+% ---------------------------------------------------------------- 1
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture, overlay, shift={(current page.south west)}, x=1cm, y=1cm]
+  \path[use as bounding box] (0,0) rectangle (16,9);
+  \fill[destaque] (0,0) rectangle (0.28,9);
+  \node[anchor=west, align=left, font=\fontsize{24}{30}\selectfont\bfseries] at (1.1,6.4)
+    {Telemetria de uso do kworkflow\\com OpenTelemetry};
+  \node[txt, font=\fontsize{15}{18}\selectfont\bfseries, text=destaque] at (1.1,4.4) {Octávio Gomes Carneiro};
+  \node[leg, anchor=west, align=left] at (1.1,1.0)
+    {Orientador: David Tadokoro \quad Coorientador: Paulo Meirelles\\MAC0499 · IME-USP · 2026};
+  \foreach \x/\n/\r in {1.9/a/kw, 6.3/c/kw\_tele, 8.9/d/Collector, 11.1/e/backend, 13.3/f/consulta}
+    {\node[apagada, minimum width=1.7cm, minimum height=0.6cm, font=\Rz] (m\n) at (\x,3.0) {\r};}
+  \banco{mb}{4.1}{2.1}{claro}{cinza}{cinza}{kw.db}
+  \banco{mg}{11.1}{2.1}{claro}{cinza}{cinza}{SQLite}
+  \draw[draw=cinza] (ma.south) |- (mb.west); \draw[draw=cinza] (mc.south) |- (mb.east);
+  \foreach \a/\b in {c/d,d/e,f/e,e/g} {\draw[seta, draw=cinza] (m\a) -- (m\b);}
+  \draw[dashed, draw=cinza] (7.6,1.8) -- (7.6,3.4);
+  \node[anchor=south east, inner sep=0pt] at (15.4,0.45) {\includegraphics[height=0.75cm]{../../poster/logos/ime-logo}\hspace{3mm}\includegraphics[height=0.75cm]{../../poster/logos/usp-logo}};
+\end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------- 2 e 3: o mesmo laço
+\newcommand{\laco}[6]{% estilos das seis caixas
+  \node[#1, minimum width=3.0cm, minimum height=1.0cm] (i) at (2.6,5.4) {implementar};
+  \node[#2, minimum width=3.0cm, minimum height=1.0cm] (c) at (6.9,5.4) {compilar};
+  \node[#3, minimum width=3.0cm, minimum height=1.0cm] (d) at (11.2,5.4) {instalar na\\máquina de teste};
+  \node[#4, minimum width=3.0cm, minimum height=1.0cm] (t) at (11.2,2.5) {testar};
+  \node[#5, minimum width=3.0cm, minimum height=1.0cm] (p) at (6.9,2.5) {preparar\\o patch};
+  \node[#6, minimum width=3.0cm, minimum height=1.0cm] (e) at (2.6,2.5) {enviar\\à lista};
+  \draw[seta] (i) -- (c); \draw[seta] (c) -- (d); \draw[seta] (d) -- (t);
+  \draw[seta] (t) -- (p); \draw[seta] (p) -- (e); \draw[seta] (e) -- (i);}
+
+\begin{frame}[plain]
+\begin{slide}{Contribuir com o kernel vai além do código}
+  \begin{scope}[yshift=0.75cm]
+  \laco{caixa}{caixa}{caixa}{caixa}{caixa}{caixa}
+  \node[font=\fontsize{7.2}{9.4}\selectfont\ttfamily, text=cinza, inner sep=0pt, anchor=north, align=left] at (6.9,4.7) {make -j8 ARCH=arm64 \textbackslash\\
+    \ \ CROSS\_COMPILE=aarch64-linux-gnu- \textbackslash\\
+    \ \ W=1};
+  \node[font=\fontsize{7.2}{9.4}\selectfont\ttfamily, text=cinza, inner sep=0pt, anchor=north west, align=left] at (11.45,4.7) {make modules\_install ...\\
+    rsync -a mods/ root@alvo:/\\
+    scp Image root@alvo:/boot/\\
+    ssh root@alvo reboot};
+  \node[font=\fontsize{7.2}{9.4}\selectfont\ttfamily, text=cinza, inner sep=0pt, anchor=north, align=left] at (6.9,1.8) {scripts/checkpatch.pl \textbackslash\\
+    \ \ -{}-strict 0001-*.patch\\
+    scripts/get\_maintainer.pl \textbackslash\\
+    \ \ 0001-*.patch};
+  \node[font=\fontsize{7.2}{9.4}\selectfont\ttfamily, text=cinza, inner sep=0pt, anchor=north, align=left] at (2.6,1.8) {git send-email \textbackslash\\
+    \ \ -{}-to=<mantenedor> \textbackslash\\
+    \ \ -{}-cc=<lista> \textbackslash\\
+    \ \ 0001-*.patch};
+  \end{scope}
+\end{slide}
+\end{frame}
+
+\begin{frame}[plain]
+\begin{slide}{O kw reúne esses passos e serve à pesquisa}
+  \laco{apagada}{foco}{foco}{apagada}{apagada}{foco}
+  \node[font=\Sz\bfseries\ttfamily, text=destaque] at (6.9,4.5) {kw build};
+  \node[font=\Sz\bfseries\ttfamily, text=destaque, anchor=east] at (11.05,4.5) {kw deploy};
+  \node[font=\Sz\bfseries\ttfamily, text=destaque] at (2.6,1.6) {kw send-patch};
+  \node[font=\Sz] at (8,7.05) {Software livre, em Bash, com \textbf{uma só} linha de comando,\\usado também como \textbf{plataforma de pesquisa}};
+  \node[font=\Sz, text=cinza] at (8,0.75) {As opções ficam nos arquivos de configuração do kw, em \texttt{.kw/}\\
+    {\Rz\ttfamily build.config \textperiodcentered\ deploy.config \textperiodcentered\ remote.config \textperiodcentered\ send\_patch.config}};
+\end{slide}
+\end{frame}
+
+% ---------------------------------------------------------------- 4
+\begin{frame}[plain]
+\begin{slide}{O registro de uso do kw não sai da máquina}
+  \draw[line width=2pt, rounded corners=8pt] (0.9,1.7) rectangle (10.7,7.4);
+  \draw[line width=3pt] (0.4,1.45) -- (11.2,1.45);
+  \fill[claro, rounded corners=4pt] (1.2,4.1) rectangle (10.4,7.05);
+  \node[dado] at (1.35,6.9) {\$ kw report -{}-statistics -{}-month};
+  \node[dado] at (1.35,6.1) {\begin{tabular}{@{}lrrrr@{}}
+      & Total & Max & Min & Average\\
+      Build & 21 & 00:23:25 & 00:03:07 & 00:12:18\\
+      Deploy & 15 & 00:01:10 & 00:00:28 & 00:00:45\\
+    \end{tabular}};
+  \node[draw, cylinder, shape border rotate=90, aspect=0.25, line width=1pt, minimum width=3cm,
+        minimum height=1.5cm, font=\Sz\bfseries] at (5.8,2.8) {kw.db};
+  \draw[line width=4pt] (11.0,3.8) -- (11.0,5.2);
+  \draw[line width=2pt, dashed] (11.15,4.5) -- (12.7,4.5);
+  \draw[vermelho, line width=3.5pt, line cap=round] (12.65,4.25) -- (13.15,4.75) (12.65,4.75) -- (13.15,4.25);
+  \pessoa{14.1}{4.1}
+  \node[font=\Sz] at (14.1,3.4) {pesquisador};
+\end{slide}
+\end{frame}
+
+% ---------------------------------------------------------------- 5
+\begin{frame}[plain]
+\begin{slide}{Um caminho de saída com quatro garantias}
+  \node[txt, text=cinza] at (1.2,0.55) {Decide \textbf{como} o dado sai, não \textbf{qual} dado.};
+  
+  \foreach \y/\n/\d in {6.4/Consentimento/{nada sai sem opt-in, campo a campo},
+                        5.1/Extensibilidade/{coletar novos tipos de dados é fácil},
+                        3.8/Integridade/{só conta como enviado depois de gravado},
+                        2.5/Experiência/{o usuário do kw não sente diferença}} {
+    \fill[destaque] (1.45,\y) circle (0.09);
+    \node[txt, font=\fontsize{13}{16}\selectfont] at (1.8,\y) {\textbf{\n}: \d};}
+\end{slide}
+\end{frame}
+
+% ---------------------------------------------------------------- 6
+\begin{frame}[plain]
+\begin{slide}{O dado precisa chegar a um repositório central}
+  \foreach \y/\q in {5.7/Qual arquitetura?, 4.6/Usando que protocolo?, 3.5/Onde receber?, 2.4/Quem mantém?} {
+    \fill[destaque] (0.95,\y) circle (0.09);
+    \node[txt, font=\fontsize{13}{16}\selectfont] at (1.25,\y) {\q};}
+  \draw[draw=cinza, line width=1pt, rounded corners=8pt] (7.0,0.9) rectangle (15.4,7.6);
+  \foreach \y in {5.8,3.7,1.6} {
+    \notebook{8.4}{\y}{1.5}
+    \node[font=\Dz] at (8.4,\y+0.48) {kw.db};
+  }
+  \node[draw, cylinder, shape border rotate=90, aspect=0.25, line width=2pt, draw=destaque, fill=destaque,
+        text=white, minimum width=3.0cm, minimum height=2.4cm, font=\Sz\bfseries] (r) at (13.2,4.19)
+        {repositório\\central};
+  \draw[seta] (9.5,6.2) -- (r.150);
+  \draw[seta] (9.5,4.19) -- (r.west);
+  \draw[seta] (9.5,2.1) -- (r.210);
+  \pessoa{13.2}{6.35}
+  \draw[seta] (13.2,6.15) -- (r.north);
+  \node[txt] at (13.4,5.85) {consulta};
+\end{slide}
+\end{frame}
+
+% ---------------------------------------------------------------- 7
+\begin{frame}[plain]
+\begin{slide}{OTLP e Collector do OpenTelemetry}
+  \node[leg, anchor=west] at (0.6,7.6) {FORMAS DE MONTAR O CAMINHO};
+  \foreach \x/\n/\o in {2.35/{servidor HTTP\\próprio}/{escrever e manter\\receptor e formato},
+                        6.1/{Prometheus +\\Pushgateway}/{perde o momento\\do evento},
+                        9.85/{PostHog}/{custo de\\operação}}
+    {\node[caixa, draw=cinza, minimum width=3.45cm, minimum height=2.7cm] at (\x,5.8) {};
+     \node[font=\Sz\bfseries] at (\x,6.45) {\n};
+     \node[leg] at (\x,5.1) {\o};}
+  \node[foco, minimum width=3.45cm, minimum height=2.7cm] at (13.6,5.8) {};
+  \node[font=\Sz\bfseries, text=white] at (13.6,6.45) {OpenTelemetry};
+  \node[font=\Rz, text=white] at (13.6,5.1) {receptor pronto\\+ protocolo\\adotado};
+  \node[leg, anchor=west] at (0.6,3.75) {PRECEDENTES EM LINHA DE COMANDO, e o que aparece neles};
+  \foreach \x/\n/\o in {2.35/Go/opt-in, 6.1/popcon/identificador\\aleatório,
+                        9.85/Homebrew/envio em\\segundo plano, 13.6/.NET/migrando para\\OpenTelemetry}
+    {\node[apagada, minimum width=3.45cm, minimum height=1.45cm, font=\Rz, text=tinta] at (\x,2.5) {\textbf{\n}\\\o};}
+  \draw[seta, draw=destaque, line width=2.4pt] (13.6,4.45) -- (13.6,3.25);
+\end{slide}
+\end{frame}
+
+\begin{frame}[plain]
+\begin{slide}{O OTLP leva registros de log em JSON}
+  \node[txt, text=cinza] at (0.6,7.65) {OTLP/HTTP: um \texttt{POST /v1/logs} com um documento JSON (abreviado)};
+  \fill[claro, rounded corners=4pt] (0.6,0.9) rectangle (10.4,7.15);
+  \node[font=\Dz, anchor=west] at (0.85,6.80) {\{ "resourceLogs": [\{};
+  \node[font=\Dz, anchor=west] (j630) at (1.20,6.30) {"resource": \{ "attributes": [};
+  \draw[destaque, line width=1.6pt, line cap=round, dash pattern=on 0pt off 3.2pt] ([yshift=0.4pt]j630.south west) -- ([yshift=0.4pt]j630.south east);
+  \node[font=\Dz, anchor=west] (j585) at (1.55,5.85) {\{"key": "service.name", ..."kworkflow"\},};
+  \draw[destaque, line width=1.6pt, line cap=round, dash pattern=on 0pt off 3.2pt] ([yshift=0.4pt]j585.south west) -- ([yshift=0.4pt]j585.south east);
+  \node[font=\Dz, anchor=west] (j540) at (1.55,5.40) {\{"key": "service.instance.id", ..."<UUID>"\}]\},};
+  \draw[destaque, line width=1.6pt, line cap=round, dash pattern=on 0pt off 3.2pt] ([yshift=0.4pt]j540.south west) -- ([yshift=0.4pt]j540.south east);
+  \node[font=\Dz, anchor=west] at (1.20,4.75) {"scopeLogs": [\{};
+  \node[font=\Dz, anchor=west] (j430) at (1.55,4.30) {"scope": \{ "name": "kw\_tele" \},};
+  \draw[verde, line width=1.6pt, line cap=round, dash pattern=on 0pt off 3.2pt] ([yshift=0.4pt]j430.south west) -- ([yshift=0.4pt]j430.south east);
+  \node[font=\Dz, anchor=west] (j385) at (1.55,3.85) {"logRecords": [\{};
+  \draw[roxo, line width=1.6pt, line cap=round, dash pattern=on 0pt off 3.2pt] ([yshift=0.4pt]j385.south west) -- ([yshift=0.4pt]j385.south east);
+  \node[font=\Dz, anchor=west] (j335) at (1.90,3.35) {"timeUnixNano": "...",};
+  \draw[roxo, line width=1.6pt, line cap=round, dash pattern=on 0pt off 3.2pt] ([yshift=0.4pt]j335.south west) -- ([yshift=0.4pt]j335.south east);
+  \node[font=\Dz, anchor=west] (j290) at (1.90,2.90) {"body": \{ "stringValue": "executed" \},};
+  \draw[roxo, line width=1.6pt, line cap=round, dash pattern=on 0pt off 3.2pt] ([yshift=0.4pt]j290.south west) -- ([yshift=0.4pt]j290.south east);
+  \node[font=\Dz, anchor=west] (j245) at (1.90,2.45) {"attributes": [};
+  \draw[roxo, line width=1.6pt, line cap=round, dash pattern=on 0pt off 3.2pt] ([yshift=0.4pt]j245.south west) -- ([yshift=0.4pt]j245.south east);
+  \node[font=\Dz, anchor=west] (j200) at (2.25,2.00) {\{ "key": "kw.executed.elapsed\_time\_in\_secs",};
+  \draw[roxo, line width=1.6pt, line cap=round, dash pattern=on 0pt off 3.2pt] ([yshift=0.4pt]j200.south west) -- ([yshift=0.4pt]j200.south east);
+  \node[font=\Dz, anchor=west] (j155) at (2.25,1.55) {\ \ "value": \{ "intValue": "418" \}\}, ...};
+  \draw[roxo, line width=1.6pt, line cap=round, dash pattern=on 0pt off 3.2pt] ([yshift=0.4pt]j155.south west) -- ([yshift=0.4pt]j155.south east);
+  \node[font=\Dz, anchor=west] at (0.85,1.15) {]\}]\}]\}};
+  \draw[destaque, line width=3pt] (10.75,6.55) -- (10.75,5.20);
+  \node[txt] at (11.0,5.875) {\textcolor{destaque}{\textbf{quem envia}}\\{\Rz o programa e a instalação}};
+  \draw[verde, line width=3pt] (10.75,4.95) -- (10.75,4.10);
+  \node[txt] at (11.0,4.525) {\textcolor{verde}{\textbf{quem montou}}\\{\Rz o kw\_tele}};
+  \draw[roxo, line width=3pt] (10.75,3.60) -- (10.75,1.35);
+  \node[txt] at (11.0,2.475) {\textcolor{roxo}{\textbf{um registro}}\\{\Rz o tipo e os atributos:}\\{\Rz pares de chave e valor tipado}};
+\end{slide}
+\end{frame}
+
+\begin{frame}[plain]
+\begin{slide}{Um registro por dentro}
+  \node[txt, text=cinza] at (0.6,7.65) {Um item de \texttt{logRecords}: o \texttt{body} nomeia a tabela, cada chave nomeia tabela e coluna};
+  \fill[claro, rounded corners=4pt] (0.6,3.85) rectangle (15.4,7.15);
+  \node[font=\fontsize{9.3}{11.5}\selectfont\ttfamily, anchor=west] at (0.9,6.75) {"body": \{ "stringValue": "\textcolor{laranja}{\bfseries executed}" \},};
+  \node[font=\fontsize{9.3}{11.5}\selectfont\ttfamily, anchor=west] at (0.9,6.2) {"attributes": [};
+  \node[font=\fontsize{9.3}{11.5}\selectfont\ttfamily, anchor=west] at (1.35,5.7) {\{"key": "kw.event.date", "value": \{"stringValue": "2026-11-16"\}\},};
+  \node[font=\fontsize{9.3}{11.5}\selectfont\ttfamily, anchor=west] at (1.35,5.15) {\{"key": "kw.\textcolor{laranja}{\bfseries executed}.\textcolor{rosa}{\bfseries status}", "value": \{"stringValue": "success"\}\},};
+  \node[font=\fontsize{9.3}{11.5}\selectfont\ttfamily, anchor=west] at (1.35,4.6) {\{"key": "kw.\textcolor{laranja}{\bfseries executed}.\textcolor{rosa}{\bfseries elapsed\_time\_in\_secs}", "value": \{"intValue": "418"\}\}};
+  \node[font=\fontsize{9.3}{11.5}\selectfont\ttfamily, anchor=west] at (0.9,4.15) {]};
+  \node[txt] at (0.6,3.15) {\textbf{A chave}};
+  \node[font=\fontsize{19}{23}\selectfont\ttfamily\bfseries] (kk) at (4.3,2.7) {kw.};
+  \node[font=\fontsize{19}{23}\selectfont\ttfamily\bfseries, text=laranja, anchor=west, inner xsep=0pt] (kt) at (kk.east) {<tabela>};
+  \node[font=\fontsize{19}{23}\selectfont\ttfamily\bfseries, anchor=west, inner xsep=0pt] (kp) at (kt.east) {.};
+  \node[font=\fontsize{19}{23}\selectfont\ttfamily\bfseries, text=rosa, anchor=west, inner xsep=0pt] (kc) at (kp.east) {<coluna>};
+  \node[leg, text=laranja] at ([yshift=-3.5mm]kt.south) {o mesmo nome do body};
+  \node[leg, text=rosa] at ([yshift=-3.5mm]kc.south) {a coluna no kw.db};
+  \draw[dashed, cinza] (0.6,1.55) -- (15.4,1.55);
+  \node[txt] at (0.6,1.05) {Fonte nova (hipotética): body \texttt{"\textcolor{laranja}{\bfseries hardware}"}, chave \texttt{kw.\textcolor{laranja}{\bfseries hardware}.\textcolor{rosa}{\bfseries cpu\_model}}};
+\end{slide}
+\end{frame}
+
+\begin{frame}[plain]
+\begin{slide}{A arquitetura}
+  \tikzset{bl/.style={forte/.try, draw=tinta, line width=1.2pt, rounded corners=5pt, align=center,
+      minimum width=2.7cm, minimum height=1.45cm, font=\Sz}}
+  \node[bl] (kw) at (1.9,5.4) {\textbf{kw}\\{\Rz com o disparador}};
+  \node[bl] (kt) at (5.9,5.4) {\textbf{kw\_tele}\\{\Rz prepara e envia}};
+  \node[bl] (co) at (9.9,5.4) {\textbf{Collector}\\{\Rz recebe e repassa}};
+  \node[bl] (be) at (13.8,5.4) {\textbf{backend}\\{\Rz grava e responde}};
+  \node[bl] (cs) at (9.9,2.4) {\textbf{consulta}\\{\Rz agregada}};
+  \banco{db}{3.9}{2.4}{claro}{tinta}{tinta}{kw.db}
+  \banco{sq}{13.8}{2.4}{claro}{tinta}{tinta}{SQLite}
+  \draw[seta] (kw) -- node[above, font=\Rz] {lança} (kt);
+  \draw[seta] (kw.south) |- node[pos=0.25, right, font=\Rz] {grava} (db.west);
+  \draw[{Latex[length=2.2mm]}-{Latex[length=2.2mm]}, line width=1pt] (db.east) -| node[pos=0.75, right, font=\Rz] {lê e marca} (kt.south);
+  \draw[seta] (kt) -- (co);
+  \draw[seta] (co) -- (be);
+  \draw[seta] (be) -- node[right, font=\Rz] {grava} (sq);
+  \draw[seta] (cs.east) -- (be.south west);
+  \draw[dashed, line width=1.8pt, destaque] (7.9,1.3) -- (7.9,7.0);
+  \node[font=\Rz, fill=white, inner sep=2pt] at (7.9,5.8) {OTLP};
+  \node[font=\Sz\bfseries, text=destaque] at (3.9,7.0) {lado do cliente};
+  \node[font=\Sz\bfseries, text=destaque] at (11.9,7.0) {lado do servidor};
+  \node[leg] at (7.9,0.85) {fronteira de confiança};
+\end{slide}
+\end{frame}
+
+% ---------------------------------------------------------------- 9
+\newcommand{\tabeladb}[4]{% y nome colunas valores
+  \node[dado, font=\Dz\bfseries] at (0.7,#1+0.95) {#2};
+  \fill[claro] (0.7,#1) rectangle (11.2,#1+0.45);
+  \draw[cinza] (0.7,#1-0.5) rectangle (11.2,#1+0.45);
+  \foreach \x/\c in {#3} {\node[font=\Dz, anchor=west] at (\x,#1+0.22) {\c};}
+  \foreach \x/\v in {#4} {\node[font=\Dz, anchor=west] at (\x,#1-0.25) {\v};}}
+\begin{frame}[plain]
+\begin{slide}{Do cliente ao servidor}
+  \mapa{foco}{foco}{apagada}{apagada}{apagada}{apagada}
+  \tabeladb{4.7}{event}{0.8/id, 2.3/date, 5.3/time, 8.3/sent\_at}{0.8/4127, 2.3/2026-11-19, 5.3/14:32:07, 8.3/---}
+  \tabeladb{2.6}{executed}{0.8/id, 1.9/command\_label\_id, 4.9/elapsed\_time\_in\_secs, 8.8/status\_id}%
+    {0.8/4127, 1.9/3, 4.9/418, 8.8/1}
+  \draw[destaque, line width=2pt] (8.2,4.2) rectangle (11.2,5.15);
+  \node[txt, font=\Sz\bfseries, text=destaque] at (11.6,4.7) {nova:\\marca de envio};
+\end{slide}
+\end{frame}
+
+% ---------------------------------------------------------------- 10
+\begin{frame}[plain]
+\begin{slide}{Do cliente ao servidor}
+  \mapa{foco}{apagada}{foco}{apagada}{apagada}{apagada}
+  \node[txt, font=\Sz\ttfamily\bfseries] at (0.7,5.9) {kw build};
+  \node[foco, minimum width=4.6cm, minimum height=1.0cm] (d) at (3.0,4.95) {disparador\\{\Rz dentro do kw, em Bash}};
+  \draw[seta, line width=5pt] (d.east) -- node[above=5pt, font=\Sz] {o comando segue} (15.3,4.95);
+  \node[caixa, minimum width=4.6cm, minimum height=1.7cm] (q) at (3.0,2.6)
+    {\textbf{consentiu?}\\\textbf{é hora?}\\\textbf{há lote não enviado?}};
+  \draw[seta] (d) -- node[right, font=\Rz] {o disparador pergunta} (q);
+  \node[caixa, dashed, minimum width=5.4cm, minimum height=1.7cm] (k) at (12.0,2.6)
+    {\textbf{kw\_tele}, em segundo plano\\{\Rz lê, prepara e envia}};
+  \draw[tracejada, line width=1.6pt] (q) -- node[above, font=\Sz] {sim: lança} (k);
+\end{slide}
+\end{frame}
+
+% ---------------------------------------------------------------- 11
+\begin{frame}[plain]
+\begin{slide}{Do cliente ao servidor}
+  \mapa{apagada}{apagada}{foco}{apagada}{apagada}{apagada}
+  \foreach \y/\n/\d in {5.0/exclude\_fields/{lista do usuário, vazia por padrão},
+                        3.7/granularidade de semana/{a hora não sai},
+                        2.4/identificador aleatório/{por instalação, criado no opt-in}}
+    {\node[caixa, minimum width=9.6cm, minimum height=0.95cm] at (5.4,\y) {};
+     \node[txt, font=\Sz\bfseries] at (0.8,\y+0.2) {\n};
+     \node[leg, anchor=west] at (0.8,\y-0.23) {\d};}
+  \draw[dashed, line width=3pt, draw=destaque] (11.2,1.5) -- (11.2,5.5);
+  \node[font=\Sz\bfseries, text=destaque] at (11.2,5.8) {fronteira de confiança};
+  \draw[seta, line width=3pt] (10.35,3.7) -- (12.4,3.7);
+  \node[apagada, minimum width=2.7cm, minimum height=1.4cm, text=tinta] at (13.8,3.75) {Collector\\\textbf{não filtra}\\\textbf{nada}};
+\end{slide}
+\end{frame}
+
+% ---------------------------------------------------------------- 12
+\begin{frame}[plain]
+\begin{slide}{Do cliente ao servidor}
+  \mapa{apagada}{apagada}{foco}{apagada}{apagada}{apagada}
+  \node[font=\Sz\bfseries] at (2.7,5.6) {no kw.db};
+  % linha da tabela -> linha do JSON, na mesma altura
+  \foreach \y/\col/\v in {4.75/id/4127, 4.15/date/2026-11-19, 3.55/command\_label\_id/3,
+                        2.95/elapsed\_time\_in\_secs/418, 2.35/status\_id/1, 1.75/time/14:32:07} {
+    \draw[cinza] (0.5,\y-0.3) rectangle (4.9,\y+0.3);
+    \node[font=\Dz, anchor=west] at (0.6,\y) {\col};
+    \node[font=\Dz\bfseries, anchor=east] at (4.8,\y) {\v};}
+  \only<2->{
+    \node[font=\Sz\bfseries] at (11.65,6.1) {os atributos enviados \textnormal{\Rz (JSON simplificado)}};
+    \fill[claro, rounded corners=4pt] (7.45,1.45) rectangle (15.85,5.85);
+    \node[font=\fontsize{9.8}{12}\selectfont\ttfamily, anchor=west] at (7.6,5.47) {\{};
+    \node[font=\fontsize{9.8}{12}\selectfont\ttfamily, anchor=west] at (7.85,5.11) {"body": "executed",};
+    \node[font=\fontsize{9.8}{12}\selectfont\ttfamily, anchor=west] at (7.85,4.75) {"kw.event.id": 4127,};
+    \node[font=\fontsize{9.8}{12}\selectfont\ttfamily, anchor=west] at (7.85,4.15) {"kw.event.date": \textcolor{destaque}{\bfseries "2026-11-16"},};
+    \node[font=\fontsize{9.8}{12}\selectfont\ttfamily, anchor=west] at (7.85,3.55) {"kw.executed.command\_label": \textcolor{destaque}{\bfseries "build"},};
+    \node[font=\fontsize{9.8}{12}\selectfont\ttfamily, anchor=west] at (7.85,2.95) {"kw.executed.elapsed\_time\_in\_secs": 418,};
+    \node[font=\fontsize{9.8}{12}\selectfont\ttfamily, anchor=west] at (7.85,2.35) {"kw.executed.status": \textcolor{destaque}{\bfseries "success"}};
+    \node[font=\fontsize{9.8}{12}\selectfont\ttfamily, anchor=west] at (7.6,1.75) {\}};
+    \foreach \y in {4.75,4.15,3.55,2.95,2.35} {\draw[seta] (5.05,\y) -- (7.3,\y);}
+    \node[font=\fontsize{7}{8.5}\selectfont, text=cinza, anchor=west] at (5.05,1.75) {fica na máquina};
+  }
+\end{slide}
+\end{frame}
+
+% ---------------------------------------------------------------- 13
+\begin{frame}[plain]
+\begin{slide}{Do cliente ao servidor}
+  \mapa{apagada}{apagada}{apagada}{foco}{foco}{apagada}
+  \node[caixa, minimum width=3.0cm, minimum height=1.2cm] (k) at (2.4,5.4) {kw\_tele};
+  \node[caixa, minimum width=3.6cm, minimum height=1.2cm] (c) at (7.6,5.4) {Collector};
+  \node[caixa, minimum width=3.0cm, minimum height=1.2cm] (b) at (13.2,5.4) {backend};
+  \draw[seta] ([yshift=3mm]k.east) -- ([yshift=3mm]c.west);
+  \draw[seta] ([yshift=3mm]c.east) -- ([yshift=3mm]b.west);
+  \only<2>{
+    \draw[seta, draw=destaque, line width=3pt] ([yshift=-3mm]b.west) -- ([yshift=-3mm]c.east);
+    \draw[seta, draw=destaque, line width=3pt] ([yshift=-3mm]c.west) -- ([yshift=-3mm]k.east);
+    \node[font=\fontsize{15}{18}\selectfont\bfseries, text=destaque] at (7.6,4.15) {sucesso só depois de gravar};
+  }
+  \only<3>{
+    \draw[tracejada, line width=2.4pt] ([yshift=-3mm]b.west) -- ([yshift=-3mm]c.east);
+    \draw[tracejada, line width=2.4pt] ([yshift=-3mm]c.west) -- ([yshift=-3mm]k.east);
+    \draw[vermelho, line width=4pt] (12.4,4.8) -- (14.0,6.0) (12.4,6.0) -- (14.0,4.8);
+    \node[font=\fontsize{15}{18}\selectfont\bfseries] at (7.6,4.15) {erro: nada é marcado};
+    \node[font=\Sz\bfseries] at (2.4,4.3) {pendente};
+  }
+  \node[txt, font=\Sz\bfseries] at (0.6,3.0) {o que o backend grava, para o mesmo evento};
+  \only<1-2>{\draw[seta] (13.2,4.75) -- (13.2,2.45);}
+  \only<3>{\draw[line width=1pt] (13.2,4.75) -- (13.2,2.85);
+    \draw[vermelho, line width=3pt] (12.95,2.45) -- (13.45,2.95) (12.95,2.95) -- (13.45,2.45);}
+  \fill[claro] (0.6,1.75) rectangle (15.4,2.35);
+  \draw[cinza] (0.6,1.05) rectangle (15.4,2.35);
+  \foreach \x/\col/\v in {0.8/instalação/<UUID>, 3.1/tipo/executed, 5.4/event\_id/4127, 7.4/semana/2026-11-16,
+                        9.7/atributos (JSON)/\{"kw.executed.status": \ret{}\}} {
+    \node[font=\Dz\bfseries, anchor=west] at (\x,2.05) {\col};
+    \node[font=\Dz, anchor=west] at (\x,1.4) {\v};}
+\end{slide}
+\end{frame}
+
+% ---------------------------------------------------------------- 14
+\begin{frame}[plain]
+\begin{slide}{Do cliente ao servidor}
+  \mapa{apagada}{apagada}{apagada}{apagada}{apagada}{foco}
+  \node[font=\fontsize{14.5}{18}\selectfont\bfseries, text=destaque] at (8,5.65)
+    {Quantas vezes cada comando rodou, semana a semana?};
+  \fill[claro, rounded corners=4pt] (2.2,3.85) rectangle (13.8,4.95);
+  \node[dado] at (2.45,4.85) {GET /analysis/query?\textbf{schema}=executed\&\textbf{bucket}=week\\
+    \quad\&\textbf{by}=kw.executed.command\_label};
+  \node[font=\Sz] at (8,2.4) {\begin{tabular}{llrr}
+      \textbf{semana} & \textbf{comando} & \textbf{execuções} & \textbf{instalações}\\[2pt]\hline\rule{0pt}{17pt}%
+      \ttfamily 2026-11-09 & \ttfamily build & 33 & 15\\
+      \ttfamily 2026-11-16 & \ttfamily build & 70 & 21\\
+      \ttfamily 2026-11-23 & \ttfamily build & 109 & 21\\
+    \end{tabular}};
+  \selo[anchor=west]{0.6,0.6}{dados simulados}
+\end{slide}
+\end{frame}
+
+\begin{frame}[plain]
+\begin{slide}{Do cliente ao servidor}
+  \begin{scope}[yshift=-0.35cm, yscale=1.3]
+    \node[txt, font=\Sz\bfseries] at (0.6,5.85) {A resposta: execuções por comando, por semana};
+  \foreach \v in {0,30,60,90,120} {
+    \draw[claro, line width=0.6pt] (1.7,{1.35+\v*0.035}) -- (13.2,{1.35+\v*0.035});
+    \node[leg, anchor=east] at (1.55,{1.35+\v*0.035}) {\v};}
+  \node[leg] at (2.20,0.95) {05/10};
+  \node[leg] at (3.70,0.95) {12/10};
+  \node[leg] at (5.20,0.95) {19/10};
+  \node[leg] at (6.70,0.95) {26/10};
+  \node[leg] at (8.20,0.95) {02/11};
+  \node[leg] at (9.70,0.95) {09/11};
+  \node[leg] at (11.20,0.95) {16/11};
+  \node[leg] at (12.70,0.95) {23/11};
+  \draw[destaque, line width=2.4pt] (2.20,1.525) -- (3.70,1.700) -- (5.20,1.945) -- (6.70,2.400) -- (8.20,2.330) -- (9.70,2.505) -- (11.20,3.800) -- (12.70,5.165);
+  \fill[destaque] (2.20,1.525) circle (0.07);
+  \fill[destaque] (3.70,1.700) circle (0.07);
+  \fill[destaque] (5.20,1.945) circle (0.07);
+  \fill[destaque] (6.70,2.400) circle (0.07);
+  \fill[destaque] (8.20,2.330) circle (0.07);
+  \fill[destaque] (9.70,2.505) circle (0.07);
+  \fill[destaque] (11.20,3.800) circle (0.07);
+  \fill[destaque] (12.70,5.165) circle (0.07);
+  \node[txt, font=\Sz\bfseries, text=destaque] at (13.4,5.165) {build};
+  \draw[tinta, line width=1.4pt] (3.70,1.595) -- (5.20,1.595) -- (6.70,1.805) -- (8.20,1.980) -- (9.70,2.015) -- (11.20,2.400) -- (12.70,2.365);
+  \fill[tinta] (3.70,1.595) circle (0.07);
+  \fill[tinta] (5.20,1.595) circle (0.07);
+  \fill[tinta] (6.70,1.805) circle (0.07);
+  \fill[tinta] (8.20,1.980) circle (0.07);
+  \fill[tinta] (9.70,2.015) circle (0.07);
+  \fill[tinta] (11.20,2.400) circle (0.07);
+  \fill[tinta] (12.70,2.365) circle (0.07);
+  \node[txt, font=\Sz\bfseries, text=tinta] at (13.4,2.465) {deploy};
+  \draw[cinza, line width=1.4pt, dashed] (2.20,1.420) -- (3.70,1.385) -- (5.20,1.420) -- (6.70,1.525) -- (8.20,1.455) -- (9.70,1.665) -- (11.20,1.735) -- (12.70,1.700);
+  \fill[cinza] (2.20,1.420) circle (0.07);
+  \fill[cinza] (3.70,1.385) circle (0.07);
+  \fill[cinza] (5.20,1.420) circle (0.07);
+  \fill[cinza] (6.70,1.525) circle (0.07);
+  \fill[cinza] (8.20,1.455) circle (0.07);
+  \fill[cinza] (9.70,1.665) circle (0.07);
+  \fill[cinza] (11.20,1.735) circle (0.07);
+  \fill[cinza] (12.70,1.700) circle (0.07);
+  \node[txt, font=\Sz\bfseries, text=cinza] at (13.4,1.600) {list};
+  \node[leg, anchor=east] at (12.55,5.165) {\textbf{109}};
+  \end{scope}
+  \selo[anchor=west]{0.6,0.35}{dados simulados}
+\end{slide}
+\end{frame}
+
+% ---------------------------------------------------------------- 15
+\begin{frame}[plain]
+\begin{slide}{Uma fonte nova muda só o kw}
+  \only<1>{\mapa{foco}{foco}{apagada}{apagada}{apagada}{apagada}
+    \node[font=\fontsize{13}{16}\selectfont\bfseries, text=destaque, anchor=west] at (0.6,5.95) {criado no kw};
+    \node[leg, anchor=west] at (0.6,5.4) {\texttt{database/kwdb.sql} (simplificado)};
+    \fill[claro, rounded corners=4pt] (0.6,2.8) rectangle (11.2,5.15);
+    \node[dado, font=\fontsize{9}{12.5}\selectfont\ttfamily] at (0.8,5.05) {CREATE TABLE \textcolor{destaque}{\bfseries build\_modules} (\\
+      \ \ id INTEGER PRIMARY KEY REFERENCES event(id),\\
+      \ \ module\_count INTEGER,\\
+      \ \ module\_names TEXT\\
+      );};
+    \tabeladb{1.3}{build\_modules}{0.8/id, 2.3/module\_count, 5.7/module\_names}{0.8/4127, 2.3/3, 5.7/{amdgpu,\ret{}}}
+    \draw[destaque, line width=2pt] (0.7,0.8) rectangle (11.2,1.75);}
+  \only<2>{\mapa{apagada}{apagada}{foco}{apagada}{apagada}{apagada}
+    \node[font=\fontsize{13}{16}\selectfont\bfseries, anchor=west] at (0.6,5.6) {kw\_tele: sem mudança};
+    \node[txt] at (0.6,4.8) {acha a tabela no esquema e envia mais um registro do mesmo evento};
+    \fill[claro, rounded corners=4pt] (0.6,0.65) rectangle (12.0,4.3);
+    \node[dado, font=\fontsize{10}{14}\selectfont\ttfamily] at (0.85,4.15) {\{\\
+      \ \ "body": "\textcolor{destaque}{\bfseries build\_modules}",\\
+      \ \ "kw.event.id": 4127,\\
+      \ \ "kw.event.date": "2026-11-16",\\
+      \ \ "\textcolor{destaque}{\bfseries kw.build\_modules.module\_count}": 3,\\
+      \ \ "\textcolor{destaque}{\bfseries kw.build\_modules.module\_names}": "amdgpu,\ret{}"\\
+      \}};}
+  \only<3>{\mapa{apagada}{apagada}{apagada}{foco}{foco}{apagada}
+    \node[font=\fontsize{13}{16}\selectfont\bfseries, anchor=west] at (0.6,5.6) {Collector e backend: sem mudança};
+    \node[txt] at (0.6,4.8) {os atributos entram no mesmo documento JSON};
+    \fill[claro] (0.6,2.75) rectangle (15.4,3.35);
+    \draw[cinza] (0.6,2.05) rectangle (15.4,3.35);
+    \foreach \x/\col/\v in {0.8/tipo/\textcolor{destaque}{\bfseries build\_modules}, 3.9/event\_id/4127,
+                          6.0/atributos (JSON)/\{"kw.build\_modules.module\_count": 3{,} \ret{}\}} {
+      \node[font=\Dz\bfseries, anchor=west] at (\x,3.05) {\col};
+      \node[font=\Dz, anchor=west] at (\x,2.4) {\v};}}
+  \only<4>{\mapa{apagada}{apagada}{apagada}{apagada}{apagada}{foco}
+    \node[font=\fontsize{13}{16}\selectfont\bfseries, anchor=west] at (0.6,5.8) {consulta: sem mudança};
+    \node[txt] at (0.6,5.1) {As execuções do kw build que falham têm mais módulos?};
+    \fill[claro, rounded corners=4pt] (0.6,3.25) rectangle (11.0,4.65);
+    \node[dado] at (0.85,4.55) {GET /analysis/query?schema=\textcolor{destaque}{\bfseries build\_modules}\\
+      \quad\&join=executed\&by=kw.executed.status\\
+      \quad\&measure=kw.build\_modules.\textcolor{destaque}{\bfseries module\_count}};
+    \node[font=\Rz, anchor=west] at (0.6,2.2) {\begin{tabular}{lrrr}
+      \textbf{estado} & \textbf{registros} & \textbf{instalações} & \textbf{módulos (média)}\\\hline
+      \ttfamily failure & 8 & 3 & 198\\ \ttfamily success & 104 & 9 & 212\\
+      \end{tabular}};
+    \node[txt, text=cinza] at (0.6,0.8) {O mesmo caminho para hardware, distribuição ou listas de destino.};}
+\end{slide}
+\end{frame}
+
+% ---------------------------------------------------------------- 16
+\begin{frame}[plain]
+\begin{slide}{Quais módulos aparecem mais nas falhas?}
+  \node[txt, text=cinza] at (0.6,7.65) {Os dez módulos com maior taxa de falha};
+  \draw[fill=claro, draw=tinta] (1.40,2.7) rectangle +(1.05,65/17);
+  \node[font=\Rz] at (1.925,2.7+65/17+0.27) {65\%};
+  \node[rotate=40, anchor=east, font=\Rz] at (2.20,2.55) {ccp\_cryptofu};
+  \draw[fill=claro, draw=tinta] (2.80,2.7) rectangle +(1.05,64/17);
+  \node[font=\Rz] at (3.325,2.7+64/17+0.27) {64\%};
+  \node[rotate=40, anchor=east, font=\Rz] at (3.60,2.55) {adf7242\_beetle};
+  \draw[fill=claro, draw=tinta] (4.20,2.7) rectangle +(1.05,56/17);
+  \node[font=\Rz] at (4.725,2.7+56/17+0.27) {56\%};
+  \node[rotate=40, anchor=east, font=\Rz] at (5.00,2.55) {snd\_ua101\_noodle};
+  \draw[fill=claro, draw=tinta] (5.60,2.7) rectangle +(1.05,56/17);
+  \node[font=\Rz] at (6.125,2.7+56/17+0.27) {56\%};
+  \node[rotate=40, anchor=east, font=\Rz] at (6.40,2.55) {vhost\_scsi\_zebra};
+  \draw[fill=claro, draw=tinta] (7.00,2.7) rectangle +(1.05,53/17);
+  \node[font=\Rz] at (7.525,2.7+53/17+0.27) {53\%};
+  \node[rotate=40, anchor=east, font=\Rz] at (7.80,2.55) {i2c\_ljcarrot};
+  \draw[fill=claro, draw=tinta] (8.40,2.7) rectangle +(1.05,33/17);
+  \node[font=\Rz] at (8.925,2.7+33/17+0.27) {33\%};
+  \node[rotate=40, anchor=east, font=\Rz] at (9.20,2.55) {defxx\_ham};
+  \draw[fill=claro, draw=tinta] (9.80,2.7) rectangle +(1.05,32/17);
+  \node[font=\Rz] at (10.325,2.7+32/17+0.27) {32\%};
+  \node[rotate=40, anchor=east, font=\Rz] at (10.60,2.55) {vme\_fakebab};
+  \draw[fill=claro, draw=tinta] (11.20,2.7) rectangle +(1.05,32/17);
+  \node[font=\Rz] at (11.725,2.7+32/17+0.27) {32\%};
+  \node[rotate=40, anchor=east, font=\Rz] at (12.00,2.55) {rt2x00pcicada};
+  \draw[fill=claro, draw=tinta] (12.60,2.7) rectangle +(1.05,32/17);
+  \node[font=\Rz] at (13.125,2.7+32/17+0.27) {32\%};
+  \node[rotate=40, anchor=east, font=\Rz] at (13.40,2.55) {on20\_pea};
+  \draw[fill=claro, draw=tinta] (14.00,2.7) rectangle +(1.05,30/17);
+  \node[font=\Rz] at (14.525,2.7+30/17+0.27) {30\%};
+  \node[rotate=40, anchor=east, font=\Rz] at (14.80,2.55) {lm3639\_bl\_snail};
+  \draw[line width=0.8pt] (1.2,2.7) -- (15.3,2.7);
+  \node[leg, rotate=90] at (0.75,4.6) {taxa de falha no kw build};
+  \selo[anchor=west]{0.6,0.4}{dados simulados}
+\end{slide}
+\end{frame}
+
+\begin{frame}[plain]
+\begin{slide}{A validação: caminho real, uso simulado}
+  \begin{scope}[yshift=0.45cm]
+  \draw[line width=1.2pt, rounded corners=6pt] (0.5,0.5) rectangle (15.5,7.3);
+  \node[txt, font=\Sz\bfseries] at (0.8,6.8) {30 instalações do kw, cada uma no seu próprio HOME};
+  \node[txt, font=\Rz] at (0.8,6.25) {em cada uma: kw real · kw.db · kw\_tele real};
+  \foreach \i in {0,...,29} {
+    \pgfmathtruncatemacro{\c}{mod(\i,10)}
+    \pgfmathtruncatemacro{\l}{\i/10}
+    \pgfmathsetmacro{\px}{1.2+0.8*\c}
+    \pgfmathsetmacro{\py}{5.0-0.75*\l}
+    \ifnum\i<26 \notebook{\px}{\py}{0.5}
+    \else\ifnum\i=26
+      \fill[destaque] (\px-0.25,\py) rectangle (\px+0.25,\py+0.33); \notebook{\px}{\py}{0.5}
+    \else
+      \notebook{\px}{\py}{0.5} \draw[line width=1.4pt] (\px-0.35,\py-0.08) -- (\px+0.35,\py+0.4);
+    \fi\fi
+  }
+  \node[txt, font=\Rz] at (0.8,2.75) {\textbf{26} aceitam com histórico · \textbf{1} só daqui em diante (cheio)\\\textbf{3} recusam (riscados)};
+  \node[caixa, dashed, anchor=west, minimum width=8.2cm, font=\Rz, align=left] at (0.8,1.4)
+    {\textbf{falso, só para gerar o uso:} relógio (date), make,\\ssh, rsync, scp. O kw grava pelo próprio código.};
+  \draw[dashed, line width=1pt, rounded corners=6pt] (11.5,1.0) rectangle (15.1,5.6);
+  \node[font=\Rz\bfseries, fill=white] at (13.3,5.6) {Docker Compose};
+  \node[caixa, minimum width=2.8cm, minimum height=1.0cm] (co) at (13.3,4.5) {Collector\\{\Rz 0.121.0}};
+  \node[caixa, minimum width=2.8cm, minimum height=1.0cm] (bk) at (13.3,2.2) {backend};
+  \draw[seta] (co) -- (bk);
+  \draw[seta, line width=2pt] (9.0,4.5) -- node[above, font=\Rz] {OTLP} (co.west);
+  \end{scope}
+\end{slide}
+\end{frame}
+
+% ---------------------------------------------------------------- 17
+\begin{frame}[plain]
+\begin{slide}{A consulta acha a relação plantada}
+  \fill[destaque] (8.6,7.2) rectangle (9.1,7.6);
+  \node[txt, font=\Sz\bfseries] at (9.25,7.4) {plantados: 53 a 65\% de falha};
+  \draw[fill=claro, draw=tinta] (8.6,6.45) rectangle (9.1,6.85);
+  \node[txt] at (9.25,6.65) {outros de maior taxa: 30 a 33\%};
+  \draw[dashed, tinta, line width=1pt] (8.6,5.7) rectangle (9.1,6.1);
+  \node[txt] at (9.25,5.9) {média dos outros 790: 21\%};
+  % alturas: 1 cm = 16 pontos percentuais; base em y=2.4
+  \foreach \i/\v/\n in {0/65/ccp\_cryptofu, 1/64/adf7242\_beetle, 2/56/snd\_ua101\_noodle,
+                        3/56/vhost\_scsi\_zebra, 4/53/i2c\_ljcarrot} {
+    \fill[destaque] (1.2+1.28*\i,2.7) rectangle +(0.95,\v/17);
+    \node[font=\Sz\bfseries] at (1.675+1.28*\i,2.7+\v/17+0.27) {\v\%};
+    \node[rotate=40, anchor=east, font=\Rz\bfseries] at (1.95+1.28*\i,2.55) {\n};}
+  \foreach \i/\v/\n in {5/33/defxx\_ham, 6/32/vme\_fakebab, 7/32/rt2x00pcicada, 8/32/on20\_pea,
+                        9/30/lm3639\_bl\_snail} {
+    \draw[fill=claro, draw=tinta] (1.2+1.28*\i,2.7) rectangle +(0.95,\v/17);
+    \node[font=\Rz] at (1.675+1.28*\i,2.7+\v/17+0.27) {\v\%};
+    \node[rotate=40, anchor=east, font=\Rz, text=cinza] at (1.95+1.28*\i,2.55) {\n};}
+  \draw[dashed, line width=1pt] (14.0,2.7) rectangle +(0.95,21/17);
+  \node[font=\Rz] at (14.475,2.7+21/17+0.27) {21\%};
+  \node[leg] at (14.55,2.2) {média dos\\outros 790};
+  \draw[line width=0.8pt] (1.0,2.7) -- (15.2,2.7);
+  \node[leg, anchor=east] at (15.5,0.35) {};
+  \node[leg, rotate=90] at (0.75,4.6) {taxa de falha no kw build};
+\end{slide}
+\end{frame}
+
+% ---------------------------------------------------------------- 18
+\begin{frame}[plain]
+\begin{slide}{Menos de 5 ms a mais por comando}
+  \node[txt, font=\Rz] at (0.6,7.65) {Notebook Linux (i7-10510U, 7 GiB), kw em contêiner Docker\\hyperfine, 10 rodadas de 300 execuções de \texttt{kw backup -{}-help}};
+  \node[font=\Sz\bfseries] at (12.7,6.5) {+ ms};
+  \node[font=\Sz\bfseries] at (14.7,6.5) {total (ms)};
+  % 1 ms = 1.1 cm a partir de x=5.4
+  \foreach \y/\n/\v/\a/\t/\c in {5.9/kw\_tele não instalado/1.12/{+1,12}/{19,47}/tinta,
+      5.0/consentimento ``no''/1.53/{+1,53}/{19,80}/tinta, 4.1/dentro do tempo mínimo/1.95/{+1,95}/{20,24}/tinta,
+      3.2/dispara o kw\_tele/3.47/{+3,47}/{21,74}/tinta, 2.3/conta os pendentes/3.75/{+3,75}/{22,18}/destaque} {
+    \node[font=\Sz, anchor=east] at (5.2,\y) {\n};
+    \fill[\c] (5.4,\y-0.3) rectangle (5.4+1.1*\v,\y+0.3);
+    \node[font=\fontsize{13}{16}\selectfont\bfseries] at (12.7,\y) {\a};
+    \node[font=\fontsize{13}{16}\selectfont] at (14.7,\y) {\t};}
+  \draw[cinza] (0.8,1.75) -- (15.4,1.75);
+  \node[font=\Sz, anchor=east] at (5.2,1.25) {sem o disparador};
+  \node[font=\fontsize{13}{16}\selectfont] at (12.7,1.25) {---};
+  \node[font=\fontsize{13}{16}\selectfont\bfseries] at (14.7,1.25) {18,33};
+  \draw[dashed, line width=1.6pt] (10.9,1.95) -- (10.9,6.3);
+  \node[font=\Sz\bfseries] at (10.9,6.6) {meta: 5 ms};
+\end{slide}
+\end{frame}
+
+% ---------------------------------------------------------------- 19
+\begin{frame}[plain]
+\begin{slide}{O que falta para o uso real}
+  \foreach \y/\n/\d in {6.6/Segurança/{sem TLS nem autenticação; envios falsos entram},
+      5.35/Privacidade/{sem retenção nem exclusão; risco de reidentificação},
+      4.1/Proposta ao kw/{patches sobre a base atual, pull request},
+      2.85/Operação/{onde roda, quem opera e responde pelos dados}} {
+    \fill[destaque] (1.15,\y) circle (0.09);
+    \node[txt, font=\fontsize{11}{14}\selectfont] at (1.5,\y) {\textbf{\n}: \d};}
+\end{slide}
+\end{frame}
+
+% ---------------------------------------------------------------- 20
+\begin{frame}[plain]
+\begin{slide}{Conclusão}
+  \node[txt, text=cinza] at (1.2,0.55) {Decide \textbf{como} o dado sai, não \textbf{qual} dado.};
+  \foreach \y/\n/\d in {6.4/Consentimento/{recusou, nada enviado, excluiu um campo, ele não chega},
+      5.1/Extensibilidade/{coletar novos tipos de dados é fácil, nada mudou depois do kw},
+      3.8/Integridade/{o marcado como enviado está gravado, erros não perderam dados},
+      2.5/Experiência/{o comando não espera o envio, o custo ficou dentro da meta}} {
+    \fill[destaque] (1.15,\y) circle (0.09);
+    \node[txt, font=\fontsize{10.5}{13}\selectfont] at (1.5,\y) {\textbf{\n}: \d};}
+\end{slide}
+\end{frame}
+
+\end{document}
