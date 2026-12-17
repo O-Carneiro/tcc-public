@@ -27,7 +27,7 @@ descreve como o ápice da maturidade de um projeto
 \citep{cncf_project_lifecycle}.
 
 O resto do capítulo usa quatro conceitos, apresentados na ordem em que o dado
-anda:
+anda (Figura~\ref{fig:otel-conceitos}):
 \begin{itemize}
   \item \emph{Sinais}: os tipos de dado que o projeto define, isto é,
     \textit{traces}, que mostram o caminho de uma requisição pela aplicação,
@@ -35,6 +35,9 @@ anda:
     registros de um evento \citep{otel_signals}, cada um com o próprio estado de estabilidade (o
     protocolo é estável para os três, e o sinal de \textit{profiles} segue em
     desenvolvimento) \citep{otlp_spec_1_11_1}.
+  \item \emph{SDKs}: bibliotecas que um programa usa para produzir e exportar
+    sinais, uma para cada linguagem atendida, como a de Python
+    \citep{otel_python_docs}.
   \item \emph{OTLP}: o protocolo que leva qualquer sinal de quem o emite a
     quem o recebe, com dois transportes, gRPC e HTTP; no HTTP, o corpo da
     requisição pode ser protobuf binário ou JSON \citep{otlp_spec_1_11_1}.
@@ -43,9 +46,6 @@ anda:
     \textit{pipelines} de \textit{receivers}, que recebem o dado,
     \textit{processors}, opcionais, que o transformam, e \textit{exporters},
     que o mandam para fora do Collector \citep{otel_collector_architecture}.
-  \item \emph{SDKs}: bibliotecas que um programa usa para produzir e exportar
-    sinais, uma para cada linguagem atendida, como a de Python
-    \citep{otel_python_docs}.
 \end{itemize}
 
 Protocolo e SDK são componentes separáveis. A especificação do OTLP define o que
@@ -54,6 +54,15 @@ POST \citep{otlp_spec_1_11_1}. Qualquer programa que monte a mensagem e a
 envie fala OTLP, com SDK ou sem ele. Assim, a escolha de quem recebe os dados,
 o Collector, fica separada da escolha de como enviá-los, e as seções seguintes
 tratam de cada uma à parte.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figuras/fig-otel-conceitos}}
+  \caption{Os conceitos do OpenTelemetry, na ordem em que o dado anda. Protocolo
+    e SDK são separáveis, e um programa sem SDK também fala OTLP. Sublinhado, o
+    caminho escolhido neste trabalho.}
+  \label{fig:otel-conceitos}
+\end{figure}
 
 \section{Critérios de escolha}
 \label{sec:criterios}
@@ -128,7 +137,8 @@ controle em \textit{traces} do OpenTelemetry, exportados por gRPC ou Zipkin
 \citep{reichelt2024kieker}. Ler essa ponte como um custo do formato próprio é
 interpretação deste trabalho, não do artigo.
 
-A segunda alternativa é o \textbf{Prometheus com o Pushgateway}. O Prometheus
+A segunda alternativa é o \textbf{Prometheus}\footnote{\url{https://prometheus.io}}
+\textbf{com o Pushgateway}\footnote{\url{https://github.com/prometheus/pushgateway}}. O Prometheus
 coleta métricas puxando-as dos processos monitorados, por HTTP, e a visão
 geral do projeto indica um intermediário, o Pushgateway, para trabalhos de
 vida curta \citep{prometheus_overview}, e um comando do kw, na leitura deste
@@ -153,7 +163,7 @@ nele confirma que um envio foi gravado pelo Prometheus que o coleta (C7). São,
 por fim, dois serviços a operar (C6).
 
 A terceira alternativa é uma plataforma de análise de produto, o
-\textbf{PostHog}, que substituiria o caminho inteiro, do recebimento à
+\textbf{PostHog}\footnote{\url{https://posthog.com}}, que substituiria o caminho inteiro, do recebimento à
 consulta. É código aberto, sob a licença MIT fora do diretório \texttt{ee/}
 (C5) \citep{posthog_license}, e aceita eventos por uma API própria e
 \textit{logs} por OTLP \citep{posthog_capture, posthog_logs}. Escolher OTLP,

@@ -1,0 +1,57 @@
+%!TeX root=../main.tex
+% Figura (fig:otel-conceitos), Seção 4.1 "O que é o OpenTelemetry" (sec:otel-o-que-e): os quatro conceitos, na ordem em
+% que o dado anda. Especificação: escrita/diagramas/specs/fig-otel-conceitos.txt. Não vem do código do trabalho: mostra o
+% OpenTelemetry em geral, conforme o texto da 4.1. Só arrows.meta e fit. Incluir com \resizebox{\textwidth}{!}{...}.
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    every node/.style={font=\footnotesize, align=center},
+    peca/.style={draw, rounded corners=3pt, minimum height=1.25cm,
+                 inner sep=3pt, fill=white, text width=1.85cm},
+    interna/.style={draw, rounded corners=2pt, fill=black!12, inner sep=2pt,
+                 text width=2.45cm, minimum height=0.75cm, font=\scriptsize},
+    sinal/.style={draw, rounded corners=2pt, fill=black!6, inner sep=2pt,
+                 text width=1.6cm, minimum height=0.48cm, font=\scriptsize},
+    lado/.style={draw, dashed, rounded corners=6pt, inner sep=8pt},
+    rotulo/.style={font=\scriptsize\scshape, anchor=south west},
+    seta/.style={-{Latex[length=1.6mm]}, semithick},
+    nota/.style={font=\scriptsize, inner sep=1.5pt},
+    usado/.style={line width=1.3pt},% o caminho escolhido neste trabalho (dito na legenda)
+  ]
+  % Quem emite: com SDK e sem SDK
+  \node[interna] (sdk) at (0, 1.25) {o SDK produz e\\envia os sinais};
+  \node[lado, inner sep=5pt, fit=(sdk)] (p1) {};
+  \node[rotulo] at ([yshift=1pt]p1.north west) {programa com SDK};
+  \node[interna, fill=white, densely dotted] (man) at (0, -1.55) {o próprio programa\\monta e envia a\\requisição HTTP};
+  \node[lado, usado, inner sep=5pt, fit=(man)] (p2) {};
+  \node[rotulo] at ([yshift=1pt]p2.north west) {\underline{programa sem SDK}};
+
+  % Collector
+  \node[peca, usado] (rec) at (7.55, 0) {\textit{receivers}\\[1pt]{\scriptsize recebem}};
+  \node[peca, usado, densely dashed] (pro) at (10.05, 0) {\textit{processors}\\[1pt]{\scriptsize transformam\\(opcionais)}};
+  \node[peca, usado] (exp) at (12.55, 0) {\textit{exporters}\\[1pt]{\scriptsize enviam}};
+  \node[lado, inner xsep=6pt, inner ysep=14pt, fit=(rec)(exp)] (col) {};
+  \node[rotulo] at ([yshift=2pt]col.north west) {\underline{Collector}};
+
+  % Sistemas (um ou mais)
+  \draw[rounded corners=3pt, fill=white] (14.91, -0.51) rectangle (17.81, 0.89);
+  \node[peca, usado, minimum height=1.4cm, text width=2.65cm] (sis) at (16.24, 0.05)
+    {sistema de\\armazenamento\\ou análise};
+  \node[nota, anchor=north] at ([yshift=-5pt]sis.south) {um ou mais};
+
+  % OTLP: os dois caminhos chegam ao mesmo protocolo
+  \coordinate (junta) at (2.35, 0);
+  \draw[semithick, rounded corners=4pt] (p1.east) -- (junta |- p1.east) -- (junta);
+  \draw[usado, rounded corners=4pt] (p2.east) -- (junta |- p2.east) -- (junta);
+  \draw[seta, usado] (junta) -- (rec.west);
+  \node[nota, anchor=north] at (4.35, -0.12) {OTLP\\sobre gRPC\\(protobuf)\\ou \underline{sobre HTTP}\\(protobuf ou \underline{JSON})};
+
+  % O que trafega
+  \node[sinal, usado] (s3) at (4.35, 0.55) {\underline{\textit{logs}}};
+  \node[sinal] (s2) at (4.35, 1.10) {métricas};
+  \node[sinal] (s1) at (4.35, 1.65) {\textit{traces}};
+  \node[rotulo, anchor=south] at ([yshift=1pt]s1.north) {sinais};
+
+  \draw[seta, usado] (rec) -- (pro);
+  \draw[seta, usado] (pro) -- (exp);
+  \draw[seta, usado] (exp.east) -- (sis.west |- exp);
+\end{tikzpicture}

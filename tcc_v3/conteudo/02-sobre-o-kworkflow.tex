@@ -4,10 +4,12 @@
 
 \label{cap:kworkflow}
 
-O kw só se entende a partir do trabalho que ele facilita, por isso este
-capítulo começa pelo desenvolvimento do kernel Linux. Depois apresenta a
-ferramenta e termina no dado que o resto do trabalho usa, que é o registro
-que o kw faz do próprio uso e a base local onde ele fica.
+O kworkflow (kw) só se entende a partir do trabalho que ele facilita, por isso
+este capítulo começa pelo desenvolvimento do kernel Linux
+(Seção~\ref{sec:modelo-kernel}). Depois apresenta a ferramenta
+(Seção~\ref{sec:kw-o-que-e}) e termina no dado que o resto do trabalho usa, que
+é o registro que o kw faz do próprio uso (Seção~\ref{sec:funcionalidades}) e a
+base local onde ele fica (Seção~\ref{sec:base-local}).
 
 \section{O modelo de desenvolvimento do kernel Linux}
 \label{sec:modelo-kernel}
@@ -26,8 +28,13 @@ cuida da própria árvore, em geral em \textit{git}, e uma lista de e-mail
 Uma alteração sobe por uma cadeia de confiança até a \textit{mainline}, a
 árvore mantida por Linus Torvalds e da qual saem as versões oficiais
 (Figura~\ref{fig:caminho-patch}). O desenvolvedor envia o trabalho ao
-mantenedor do \textit{driver} ou do arquivo que modificou; este o repassa ao
-mantenedor do subsistema; e o mantenedor do subsistema, no momento certo do
+mantenedor do \textit{driver} ou do arquivo que modificou. Antes de o
+trabalho subir, esse mantenedor pode aprovar a contribuição, negá-la, pedir uma
+nova versão ou abrir uma discussão sobre ela, entre outras medidas. Esse é o
+processo de revisão de código, que acontece na interface entre contribuidor e
+mantenedor indicada na figura e é detalhado adiante. Aceito o
+\textit{patch}, o mantenedor o repassa ao
+mantenedor do subsistema, e o mantenedor do subsistema, no momento certo do
 ciclo, pede a Torvalds que integre a sua árvore à \textit{mainline}, por meio
 de um \textit{pull request}\footnote{Aqui, \textit{pull request} é o pedido
 para que uma árvore \textit{git} seja integrada a outra, e não o recurso de
@@ -43,34 +50,39 @@ que os níveis de baixo já fizeram esse trabalho.
   \label{fig:caminho-patch}
 \end{figure}
 
-A contribuição em si chega por e-mail. A unidade de trabalho é o
+O e-mail e as listas de discussão são o meio central de comunicação do
+desenvolvimento, e por eles circulam o código, as discussões e as decisões. A
+unidade de trabalho é o
 \textit{patch}, um arquivo de texto com a diferença entre duas versões do
 código e uma mensagem que explica o que mudou e por quê. Parece um
 \textit{commit} do \textit{git}, mas formatado para ser enviado a uma lista de
-discussão \citep{tadokoro2025sustain}. É na lista que a revisão acontece. Os
+discussão \citep{tadokoro2025sustain}. É na lista que o processo de revisão de
+código acontece. Os
 mantenedores e outros desenvolvedores respondem ao e-mail com comentários, o
-autor corrige e reenvia uma nova versão, e o ciclo se repete até que um
-mantenedor aceite o \textit{patch} \citep{kerneldocprocess}. As trocas de
+autor corrige e reenvia uma nova versão, e o ciclo de revisão se repete até que
+um mantenedor aceite o \textit{patch} \citep{kerneldocprocess}. As trocas de
 muitas dessas listas ficam públicas e arquivadas no
 \textit{lore.kernel.org}\footnote{\url{https://lore.kernel.org}}, onde
 qualquer pessoa pode ler a discussão de um \textit{patch}
 \citep{lorekernel, tadokoro2023lore}.
 
-O ritmo das versões é quase fixo. Cada ciclo abre com uma janela de cerca de
-duas semanas em que os mantenedores enviam a Torvalds o que acumularam, e
-segue só com correções até a versão final \citep{kerneldocprocess}. Os
-subsistemas aceitam \textit{patches} o tempo todo, mas cada um só chega à
-\textit{mainline} no ritmo dos ciclos.
+Além do ciclo de revisão de cada \textit{patch}, o desenvolvimento do kernel
+como um todo segue um ciclo de lançamento, e é dele que trata este parágrafo. O
+ritmo das versões é quase fixo. Cada ciclo de desenvolvimento abre com uma
+janela de cerca de duas semanas em que os mantenedores enviam a Torvalds o que
+acumularam, e segue só com correções até a versão final
+\citep{kerneldocprocess}. Os subsistemas aceitam \textit{patches} o tempo
+todo, mas cada um só chega à \textit{mainline} no ritmo desses ciclos.
 
 O modelo funciona há mais de trinta anos, mas tem custos. Entre as versões
 3.19 (2015) e 6.13 (2025), o código e o número de mantenedores cresceram de
 forma constante, enquanto o volume de \textit{commits} por ciclo oscilou sem
-tendência de alta \citep{tadokoro2025sustain}. Número de \textit{commits} não
-mede esforço, advertem os autores, mas o dado sugere que mais mantenedores não
-se traduziram em mais vazão. A conclusão
-de \citet{corbet2017lfreport} continua valendo. Sem as ferramentas certas, um
-projeto do tamanho do kernel não conseguiria funcionar sem desabar sob o
-próprio peso.
+tendência de alta, como argumentado por \citet{tadokoro2025sustain}. Os
+autores advertem que o número de \textit{commits} não mede esforço, mas o dado
+sugere que mais mantenedores não se traduziram em mais vazão. De toda forma, a
+conclusão de \citet{corbet2017lfreport} continua valendo. Sem as ferramentas
+certas, um projeto do tamanho do kernel não conseguiria funcionar sem desabar
+sob o próprio peso.
 
 \begin{figure}[htbp]
   \centering
@@ -90,19 +102,25 @@ inicializa e se os testes passam, e só então preparar e enviar o
 etapas é trivial no kernel, porque uma compilação completa pode levar de minutos a
 horas, e a máquina de teste pode ser virtual, remota ou o próprio computador
 do desenvolvedor \citep{tadokoro2025kw}. Para cada etapa existe uma
-ferramenta: o \texttt{make}, os \textit{scripts} \texttt{checkpatch.pl} e
-\texttt{get\_maintainer.pl} que acompanham o código-fonte, o \texttt{git
-send-email}, o QEMU. Elas resolvem cada uma a sua parte, e juntá-las num fluxo
-de trabalho fica a cargo de cada desenvolvedor, em geral com \textit{scripts}
-pessoais que ninguém mais usa \citep{tadokoro2025kw}. O kworkflow nasceu para
-reunir esse trabalho num lugar só.
+ferramenta, entre outras: o \texttt{make}, os \textit{scripts}
+\texttt{checkpatch.pl} e \texttt{get\_maintainer.pl} que acompanham o
+código-fonte, o \texttt{git send-email} e o QEMU. Elas resolvem cada uma a sua
+parte, e juntá-las num fluxo de trabalho fica a cargo de cada desenvolvedor, em
+geral com \textit{scripts} ad hoc, criados e mantidos por desenvolvedores
+individuais ou, no melhor caso, por grupos de nicho, o que gera duplicação de
+esforços e fluxos que não se compartilham \citep{tadokoro2025kw}. O
+kworkflow nasceu para reunir esse trabalho num lugar só.
 
-\section{O que é e a que se propõe}
+\section{O que é e a que se propõe o kw}
 \label{sec:kw-o-que-e}
 
 O kworkflow (kw) é uma ferramenta de software livre, escrita em
 Bash, que reúne numa só interface de linha de comando os passos de
-contribuição do desenvolvedor descritos na seção anterior. O projeto resume o propósito em
+contribuição do desenvolvedor descritos na seção anterior, dentre outros. O
+código e a documentação estão no repositório do
+projeto\footnote{\url{https://github.com/kworkflow/kworkflow}} e no seu
+site\footnote{\url{https://kworkflow.org}}. O propósito do projeto pode ser
+resumido em
 reduzir o custo de preparação do ambiente para quem trabalha com o kernel
 Linux e em oferecer ferramentas para as tarefas do dia a dia
 \citep{kworkflowrepo}. \citet{tadokoro2025kw} o classificam como um
@@ -120,7 +138,8 @@ o kernel compilado numa máquina de teste. Os comandos indiretos não mexem no
 kernel, mas melhoram o trabalho em volta dele: gerenciar máquinas remotas,
 enviar \textit{patches}, consultar o arquivo das listas, cronometrar sessões
 de trabalho. A Tabela~\ref{tab:comandos-kw} reúne alguns comandos de cada
-grupo. Para ter uma ideia do que o kw economiza, compilar o
+grupo. Para ter uma ideia do valor que o kw entrega a um desenvolvedor do
+kernel, compilar o
 kernel para um processador ARM a partir de um computador x86, com todos os
 núcleos e uma \textit{flag} de compilação, exige uma linha de \texttt{make}
 com quatro parâmetros. Depois de configurado uma vez, o kw reduz isso a simplesmente
@@ -147,7 +166,9 @@ banco de dados e o comando de envio de \textit{patches};
 Os autores do kw apresentam a ferramenta
 também como plataforma de pesquisa. Segundo \citet{tadokoro2025kw}, a
 infraestrutura de coleta de dados que o kw já tem o torna um bom ponto de
-partida para estudar empiricamente o modelo de desenvolvimento do kernel.
+partida para estudar empiricamente o modelo de desenvolvimento do kernel, mas
+falta um sistema de telemetria que leve esses dados para fora da máquina de
+quem usa o kw.
 
 \section{O registro de uso e o kw report}
 \label{sec:funcionalidades}
@@ -160,13 +181,16 @@ certo (Programa~\ref{prog:registro}).
 
 O que fica gravado é uma execução do
 comando. Uma execução do \texttt{kw build}, por exemplo, é o registro de uma
-vez em que ele rodou, tenha a compilação dado certo ou não. Hoje só \texttt{build.sh} e
-\texttt{deploy.sh} fazem essa chamada, com cinco rótulos: \texttt{build},
-\texttt{deploy}, \texttt{modules\_deploy}, \texttt{list} e
-\texttt{uninstall}. 
+vez em que ele rodou, tenha a compilação dado certo ou não. Hoje só
+\texttt{build.sh} e \texttt{deploy.sh} (os arquivos que implementam os comandos
+\texttt{kw build} e \texttt{kw deploy}, respectivamente) fazem essa chamada, com
+cinco rótulos: \texttt{build}, \texttt{deploy}, \texttt{modules\_deploy},
+\texttt{list} e \texttt{uninstall}.
 A coleta vem ligada por padrão e pode ser desligada pela
 opção \texttt{disable\_statistics\_data\_track} do arquivo de configuração
-\citep{kworkflowrepo, tadokoro2025kw}. Nada disso sai da máquina.
+\citep{kworkflowrepo, tadokoro2025kw}. Tudo isso fica guardado num banco SQLite
+local, e não há hoje nenhum mecanismo implementado para tirar esses dados da
+máquina. Nada disso sai da máquina.
 
 \begin{program}[htbp]
   \centering
@@ -249,9 +273,10 @@ duração) são tudo o que se sabe de cada execução.
   \label{fig:esquema-kw}
 \end{figure}
 
-O design serve bem ao que foi feito para servir. O esquema é normalizado,
-fácil de consultar e tem um único ponto de escrita. Três propriedades dele,
-no entanto, atrapalham quando os dados precisam sair da máquina.
+O design do banco atende bem à escrita e à leitura locais, com o escopo
+atual. O esquema é normalizado, fácil de consultar e tem um único ponto de
+inserção. Três propriedades dele, no entanto, atrapalham quando
+os dados precisam sair da máquina.
 
 \begin{itemize}
   \item O identificador de cada evento cresce na ordem de inserção, o que

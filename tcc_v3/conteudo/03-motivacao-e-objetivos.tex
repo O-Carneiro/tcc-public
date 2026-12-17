@@ -43,18 +43,19 @@ desenvolvedores no Visual Studio para servir de base a estudos empíricos.
 Esse tipo de dado não substitui os outros dois. Serve para cruzá-los. Se as
 entrevistas dizem que a compilação é o gargalo, o registro de uso pode
 confirmar ou contradizer. Os dois exemplos, porém, vêm de ambientes
-integrados de desenvolvimento, e o fluxo do kernel acontece na linha de
-comando, espalhado por ferramentas que não registram nada.
+integrados de desenvolvimento, e o fluxo do kernel acontece num ferramental
+espalhado, em sua maioria em linha de comando, cujas ferramentas não se
+preocupam em coletar esses dados, muito menos em integrá-los.
 
 O kw é exceção, porque já registra o próprio uso (Seção~\ref{sec:funcionalidades}),
 e os seus autores já o apresentam como plataforma de pesquisa
 (Seção~\ref{sec:kw-o-que-e}). O artigo do kw vai além e lista o que valeria a
 pena medir: na compilação, o hardware e a estratégia de compilação cruzada;
-na instalação, a distribuição, o carregador de inicialização e o método; no
+na instalação, a distribuição Linux, o \textit{bootloader} e o método; no
 envio de \textit{patches}, os mantenedores e listas de destino, para mostrar
 quem está sobrecarregado na hierarquia descrita na
-Seção~\ref{sec:modelo-kernel}. E anuncia o plano de um sistema de telemetria
-para que usuários enviem dados voluntariamente, inspirado no Debian Popularity
+Seção~\ref{sec:modelo-kernel}. Além disso, o artigo também anuncia o plano de
+um sistema de telemetria para que usuários enviem dados voluntariamente, inspirado no Debian Popularity
 Contest\footnote{No original: \enquote{We also plan to implement a telemetry
 system for users to voluntarily submit data for research, inspired by the
 Debian Popularity Contest}.} \citep{tadokoro2025kw, debianpopcon}. O plano de
@@ -65,27 +66,30 @@ trabalho do dia a dia e enviariam os dados de uso para análise
 
 Quase nada dessa lista o kw coleta hoje. O que ele registra são as cinco
 operações de compilação e instalação descritas na
-Seção~\ref{sec:funcionalidades}, e a lista dos autores é de planos, que vão
-mudar à medida que a pesquisa avançar. Os dois artigos dizem o que coletar e
-que modelo seguir, mas não como esses dados saem da máquina do
-desenvolvedor, em que formato e por qual protocolo. Este trabalho trata
-desse como. Ele não escolhe quais dados o kw deve coletar, decisão que cabe a
-quem conduz pesquisa, e propõe o mecanismo que leva os dados para fora, de
-modo que sirva aos registros de hoje e aceite os de amanhã sem ser refeito.
+Seção~\ref{sec:funcionalidades}. O plano de métricas dos autores também não
+cobre todos os dados que as pesquisas sobre o tema vão querer, porque o
+interesse delas muda e evolui conforme a pesquisa avança. Os dois artigos
+dizem o que coletar e que modelo seguir, mas não como esses dados saem da
+máquina do desenvolvedor, em que formato e por qual protocolo. Este trabalho
+trata desse como. Ele não escolhe quais dados o kw deve coletar, decisão que
+cabe aos pesquisadores do desenvolvimento do Linux e aos autores do kw, e propõe
+o mecanismo que leva os dados para fora, de modo que sirva aos registros de hoje
+e aceite os de amanhã sem ser refeito.
 
 O que falta é um caminho para que esses dados
 cheguem a quem quer estudá-los. Hoje, um pesquisador que quisesse o uso do kw
 de um grupo de desenvolvedores teria de pedir a cada pessoa que enviasse, à
 mão, o próprio \texttt{kw.db} ou a saída do \texttt{kw report}. Isso não
 escala além de algumas pessoas, produz coletas feitas cada uma de um jeito e
-restringe a amostra a quem se dispõe a responder.
+restringe a amostra a quem se dispõe a responder, além de dificultar a
+anonimização dos participantes.
 
 A saída do \texttt{kw report} perde informação que o banco tem, como o estado
 de cada execução, que o relatório descarta. O banco inteiro vai sem que se
 possa escolher, campo a campo, o que sai. Falta um caminho em que o que é
 enviado e o que é filtrado sejam configuráveis, para que a decisão fique com
-quem tem de tomá-la: os autores do kw, quem conduz pesquisa e o próprio
-usuário, ao consentir. E mesmo um \textit{script} de exportação escrito para
+quem tem de tomá-la: os autores do kw, os pesquisadores do desenvolvimento do
+Linux e o próprio usuário, ao consentir. E mesmo um \textit{script} de exportação escrito para
 as cinco operações de hoje teria de ser refeito a cada ponto de dado novo da
 lista dos autores. A lacuna, portanto, não é só a falta de uma saída, mas a de
 uma saída que acompanhe a mudança dos dados.
@@ -97,15 +101,26 @@ de comando bem maiores, como a cadeia de ferramentas do Go, a interface de
 linha de comando do .NET, o Homebrew e o próprio Debian Popularity Contest,
 enfrentaram a mesma questão de levar dados de uso de máquinas espalhadas para
 um lugar central, cada uma com uma solução diferente
-(Seção~\ref{sec:precedentes}). O kw serve aqui de caso de estudo para um
-problema que é geral.
+(Seção~\ref{sec:precedentes}). Nesse sentido, este trabalho também serve como
+estudo de caso para um problema geral, que é levar dados de uso de ferramentas
+de linha de comando de vida curta, espalhadas em muitas máquinas, a um
+repositório central.
+
+\begin{framed}
+\noindent\textbf{Problema.} Os dados de uso que o kw registra ficam presos à
+máquina de cada desenvolvedor do kernel. Falta um mecanismo que os leve a um
+repositório central só com o consentimento do usuário, sem interferir no uso
+da ferramenta, preservando a identidade dos usuários e aceitando dados novos sem
+ser refeito.
+\end{framed}
 
 \section{Objetivos do trabalho}
 \label{sec:objetivos}
 
-O objetivo geral deste trabalho é projetar e demonstrar um mecanismo
-extensível de coleta de dados de uso para ferramentas de linha de comando de
-vida curta, sem processo residente. Os dados registrados na máquina de quem
+O objetivo geral deste trabalho é projetar e demonstrar, no contexto do
+desenvolvimento do kernel Linux, um mecanismo extensível de coleta de dados de
+uso para ferramentas de linha de comando de vida curta, sem processo
+residente, como o kw e boa parte do ferramental de quem desenvolve o kernel. Os dados registrados na máquina de quem
 usa a ferramenta saem dela só com consentimento e chegam, pelo OpenTelemetry,
 a um repositório central onde são armazenados e consultados para pesquisa. O
 kw é o caso em que o mecanismo é aplicado e demonstrado, por ser escrito em
@@ -121,8 +136,9 @@ Os objetivos específicos são:
     armazenamento e consulta, e demonstrar sua utilidade com dados simulados.
   \item Definir as salvaguardas de consentimento e de privacidade, aplicadas
     no cliente a qualquer dado enviado, e dizer os seus limites.
-  \item Mostrar que uma fonte ou um atributo novo entra sem mudança no
-    protocolo, no coletor, no backend ou na consulta.
+  \item Validar que o sistema é extensível e não depende de quais dados são
+    transmitidos, isto é, mostrar que uma fonte ou um atributo novo entra sem
+    mudança no protocolo, no coletor, no backend ou na consulta.
 \end{enumerate}
 O primeiro e o segundo objetivo são tratados no Capítulo~\ref{cap:solucao};
 o terceiro, nos Capítulos~\ref{cap:implementacao} e~\ref{cap:validacao}; o
@@ -131,12 +147,22 @@ ainda falta para ele, no Capítulo~\ref{cap:proximas}. O quinto é argumentado
 no Capítulo~\ref{cap:solucao} e demonstrado nos
 Capítulos~\ref{cap:implementacao} e~\ref{cap:validacao}.
 
+\begin{framed}
+\noindent\textbf{Objetivo.} Projetar e demonstrar, para o kw e no contexto do
+desenvolvimento do kernel, um mecanismo extensível que leva os dados de uso
+da máquina do usuário a um repositório central onde são consultados. O
+trabalho mapeia o modelo de dados do kw, constrói e verifica o sistema de
+coleta, armazenamento e consulta, define as salvaguardas de consentimento e de
+privacidade e valida que o sistema aceita dados novos sem mudança.
+\end{framed}
+
 Fica de fora, antes de tudo, a escolha de quais dados coletar, que a
-Seção~\ref{sec:dados-de-uso} já atribuiu aos autores do kw e a quem conduzir
-pesquisa. O mecanismo serve a qualquer escolha. O trabalho também não aplica o
-mecanismo a outra ferramenta além do kw. Que ele sirva a outras ferramentas de
-linha de comando é argumentado a partir dos precedentes da
-Seção~\ref{sec:precedentes}, não testado. Nenhum dado real de usuários é
+Seção~\ref{sec:dados-de-uso} já atribuiu aos autores do kw e aos pesquisadores
+do desenvolvimento do Linux. O mecanismo serve a qualquer escolha. O trabalho
+também não aplica o mecanismo a outra ferramenta além do kw. Que ele sirva a
+outras ferramentas de linha de comando é argumentado a partir dos precedentes
+da Seção~\ref{sec:precedentes}, mas não foi verificado na prática com outra
+ferramenta. Nenhum dado real de usuários é
 coletado, e as perguntas respondidas com dados simulados no
 Capítulo~\ref{cap:validacao} mostram o que a consulta alcança, não como o kw é
 usado de fato. O trabalho constrói o que torna essa pesquisa possível, sem
