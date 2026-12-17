@@ -152,7 +152,7 @@
   \node[font=\Sz\bfseries\ttfamily, text=destaque] at (6.9,4.5) {kw build};
   \node[font=\Sz\bfseries\ttfamily, text=destaque, anchor=east] at (11.05,4.5) {kw deploy};
   \node[font=\Sz\bfseries\ttfamily, text=destaque] at (2.6,1.6) {kw send-patch};
-  \node[font=\Sz] at (8,7.05) {Software livre, em Bash, com \textbf{uma só} linha de comando,\\usado também como \textbf{plataforma de pesquisa}};
+  \node[font=\Sz] at (8,7.05) {Software livre, em Bash, com \textbf{uma só} linha de comando,\\apresentado também como \textbf{plataforma de pesquisa}};
   \node[font=\Sz, text=cinza] at (8,0.75) {As opções ficam nos arquivos de configuração do kw, em \texttt{.kw/}\\
     {\Rz\ttfamily build.config \textperiodcentered\ deploy.config \textperiodcentered\ remote.config \textperiodcentered\ send\_patch.config}};
 \end{slide}
@@ -183,12 +183,11 @@
 % ---------------------------------------------------------------- 5
 \begin{frame}[plain]
 \begin{slide}{Um caminho de saída com quatro garantias}
-  \node[txt, text=cinza] at (1.2,0.55) {Decide \textbf{como} o dado sai, não \textbf{qual} dado.};
   
-  \foreach \y/\n/\d in {6.4/Consentimento/{nada sai sem opt-in, campo a campo},
-                        5.1/Extensibilidade/{coletar novos tipos de dados é fácil},
+  \foreach \y/\n/\d in {6.4/Consentimento/{nada sai sem opt-in, e o usuário exclui campos},
+                        5.1/Extensibilidade/{uma fonte nova muda só o kw},
                         3.8/Integridade/{só conta como enviado depois de gravado},
-                        2.5/Experiência/{o usuário do kw não sente diferença}} {
+                        2.5/Experiência/{o comando não espera o envio}} {
     \fill[destaque] (1.45,\y) circle (0.09);
     \node[txt, font=\fontsize{13}{16}\selectfont] at (1.8,\y) {\textbf{\n}: \d};}
 \end{slide}
@@ -307,7 +306,7 @@
   \node[bl] (cs) at (9.9,2.4) {\textbf{consulta}\\{\Rz agregada}};
   \banco{db}{3.9}{2.4}{claro}{tinta}{tinta}{kw.db}
   \banco{sq}{13.8}{2.4}{claro}{tinta}{tinta}{SQLite}
-  \draw[seta] (kw) -- node[above, font=\Rz] {lança} (kt);
+  \draw[seta] (kw) -- node[above, font=\Rz] {dispara} (kt);
   \draw[seta] (kw.south) |- node[pos=0.25, right, font=\Rz] {grava} (db.west);
   \draw[{Latex[length=2.2mm]}-{Latex[length=2.2mm]}, line width=1pt] (db.east) -| node[pos=0.75, right, font=\Rz] {lê e marca} (kt.south);
   \draw[seta] (kt) -- (co);
@@ -332,9 +331,9 @@
 \begin{frame}[plain]
 \begin{slide}{Do cliente ao servidor}
   \mapa{foco}{foco}{apagada}{apagada}{apagada}{apagada}
-  \tabeladb{4.7}{event}{0.8/id, 2.3/date, 5.3/time, 8.3/sent\_at}{0.8/4127, 2.3/2026-11-19, 5.3/14:32:07, 8.3/---}
-  \tabeladb{2.6}{executed}{0.8/id, 1.9/command\_label\_id, 4.9/elapsed\_time\_in\_secs, 8.8/status\_id}%
-    {0.8/4127, 1.9/3, 4.9/418, 8.8/1}
+  \tabeladb{4.7}{event}{0.8/\textcolor{laranja}{\bfseries id}, 2.3/date, 5.3/time, 8.3/sent\_at}{0.8/\textcolor{laranja}{\bfseries 4127}, 2.3/2026-11-19, 5.3/14:32:07, 8.3/---}
+  \tabeladb{2.6}{executed}{0.8/\textcolor{laranja}{\bfseries id}, 1.9/command\_label\_id, 4.9/elapsed\_time\_in\_secs, 8.8/status\_id}%
+    {0.8/\textcolor{laranja}{\bfseries 4127}, 1.9/3, 4.9/418, 8.8/1}
   \draw[destaque, line width=2pt] (8.2,4.2) rectangle (11.2,5.15);
   \node[txt, font=\Sz\bfseries, text=destaque] at (11.6,4.7) {nova:\\marca de envio};
 \end{slide}
@@ -348,11 +347,11 @@
   \node[foco, minimum width=4.6cm, minimum height=1.0cm] (d) at (3.0,4.95) {disparador\\{\Rz dentro do kw, em Bash}};
   \draw[seta, line width=5pt] (d.east) -- node[above=5pt, font=\Sz] {o comando segue} (15.3,4.95);
   \node[caixa, minimum width=4.6cm, minimum height=1.7cm] (q) at (3.0,2.6)
-    {\textbf{consentiu?}\\\textbf{é hora?}\\\textbf{há lote não enviado?}};
+    {\textbf{consentiu?}\\\textbf{é hora de enviar?}};
   \draw[seta] (d) -- node[right, font=\Rz] {o disparador pergunta} (q);
   \node[caixa, dashed, minimum width=5.4cm, minimum height=1.7cm] (k) at (12.0,2.6)
     {\textbf{kw\_tele}, em segundo plano\\{\Rz lê, prepara e envia}};
-  \draw[tracejada, line width=1.6pt] (q) -- node[above, font=\Sz] {sim: lança} (k);
+  \draw[tracejada, line width=1.6pt] (q) -- node[above, font=\Sz] {sim: dispara} (k);
 \end{slide}
 \end{frame}
 
@@ -369,7 +368,7 @@
   \draw[dashed, line width=3pt, draw=destaque] (11.2,1.5) -- (11.2,5.5);
   \node[font=\Sz\bfseries, text=destaque] at (11.2,5.8) {fronteira de confiança};
   \draw[seta, line width=3pt] (10.35,3.7) -- (12.4,3.7);
-  \node[apagada, minimum width=2.7cm, minimum height=1.4cm, text=tinta] at (13.8,3.75) {Collector\\\textbf{não filtra}\\\textbf{nada}};
+  \node[apagada, minimum width=2.7cm, minimum height=1.4cm, text=tinta] at (13.8,3.75) {Collector};
 \end{slide}
 \end{frame}
 
@@ -457,7 +456,7 @@
 \begin{frame}[plain]
 \begin{slide}{Do cliente ao servidor}
   \begin{scope}[yshift=-0.35cm, yscale=1.3]
-    \node[txt, font=\Sz\bfseries] at (0.6,5.85) {A resposta: execuções por comando, por semana};
+    \node[txt, font=\Sz\bfseries] at (0.6,5.85) {A resposta: execuções por semana dos três comandos mais frequentes};
   \foreach \v in {0,30,60,90,120} {
     \draw[claro, line width=0.6pt] (1.7,{1.35+\v*0.035}) -- (13.2,{1.35+\v*0.035});
     \node[leg, anchor=east] at (1.55,{1.35+\v*0.035}) {\v};}
@@ -541,21 +540,23 @@
   \only<4>{\mapa{apagada}{apagada}{apagada}{apagada}{apagada}{foco}
     \node[font=\fontsize{13}{16}\selectfont\bfseries, anchor=west] at (0.6,5.8) {consulta: sem mudança};
     \node[txt] at (0.6,5.1) {As execuções do kw build que falham têm mais módulos?};
-    \fill[claro, rounded corners=4pt] (0.6,3.25) rectangle (11.0,4.65);
+    \fill[claro, rounded corners=4pt] (0.6,2.8) rectangle (11.0,4.65);
     \node[dado] at (0.85,4.55) {GET /analysis/query?schema=\textcolor{destaque}{\bfseries build\_modules}\\
       \quad\&join=executed\&by=kw.executed.status\\
-      \quad\&measure=kw.build\_modules.\textcolor{destaque}{\bfseries module\_count}};
-    \node[font=\Rz, anchor=west] at (0.6,2.2) {\begin{tabular}{lrrr}
+      \quad\&measure=kw.build\_modules.\textcolor{destaque}{\bfseries module\_count}\\
+      \quad\&where=kw.executed.command\_label:build};
+    \node[font=\Rz, anchor=west] at (0.6,2.0) {\begin{tabular}{lrrr}
       \textbf{estado} & \textbf{registros} & \textbf{instalações} & \textbf{módulos (média)}\\\hline
-      \ttfamily failure & 8 & 3 & 198\\ \ttfamily success & 104 & 9 & 212\\
+      \ttfamily failure & 57 & 22 & 274\\ \ttfamily success & 252 & 27 & 213\\
       \end{tabular}};
-    \node[txt, text=cinza] at (0.6,0.8) {O mesmo caminho para hardware, distribuição ou listas de destino.};}
+    \node[txt, text=cinza] at (0.6,0.95) {O mesmo caminho para hardware, distribuição ou listas de destino.};
+    \selo[anchor=west]{0.6,0.35}{dados simulados}}
 \end{slide}
 \end{frame}
 
 % ---------------------------------------------------------------- 16
 \begin{frame}[plain]
-\begin{slide}{Quais módulos aparecem mais nas falhas?}
+\begin{slide}{Quais módulos têm a maior taxa de falha?}
   \node[txt, text=cinza] at (0.6,7.65) {Os dez módulos com maior taxa de falha};
   \draw[fill=claro, draw=tinta] (1.40,2.7) rectangle +(1.05,65/17);
   \node[font=\Rz] at (1.925,2.7+65/17+0.27) {65\%};
@@ -613,7 +614,7 @@
   }
   \node[txt, font=\Rz] at (0.8,2.75) {\textbf{26} aceitam com histórico · \textbf{1} só daqui em diante (cheio)\\\textbf{3} recusam (riscados)};
   \node[caixa, dashed, anchor=west, minimum width=8.2cm, font=\Rz, align=left] at (0.8,1.4)
-    {\textbf{falso, só para gerar o uso:} relógio (date), make,\\ssh, rsync, scp. O kw grava pelo próprio código.};
+    {\textbf{falso, só para gerar o uso:} relógio (date), make,\\ssh, rsync, scp, árvore do kernel, nomes de módulos.\\O kw grava pelo próprio código.};
   \draw[dashed, line width=1pt, rounded corners=6pt] (11.5,1.0) rectangle (15.1,5.6);
   \node[font=\Rz\bfseries, fill=white] at (13.3,5.6) {Docker Compose};
   \node[caixa, minimum width=2.8cm, minimum height=1.0cm] (co) at (13.3,4.5) {Collector\\{\Rz 0.121.0}};
@@ -648,7 +649,7 @@
   \node[font=\Rz] at (14.475,2.7+21/17+0.27) {21\%};
   \node[leg] at (14.55,2.2) {média dos\\outros 790};
   \draw[line width=0.8pt] (1.0,2.7) -- (15.2,2.7);
-  \node[leg, anchor=east] at (15.5,0.35) {};
+  \selo[anchor=west]{0.6,0.35}{dados simulados}
   \node[leg, rotate=90] at (0.75,4.6) {taxa de falha no kw build};
 \end{slide}
 \end{frame}
@@ -691,13 +692,13 @@
 % ---------------------------------------------------------------- 20
 \begin{frame}[plain]
 \begin{slide}{Conclusão}
-  \node[txt, text=cinza] at (1.2,0.55) {Decide \textbf{como} o dado sai, não \textbf{qual} dado.};
   \foreach \y/\n/\d in {6.4/Consentimento/{recusou, nada enviado, excluiu um campo, ele não chega},
-      5.1/Extensibilidade/{coletar novos tipos de dados é fácil, nada mudou depois do kw},
-      3.8/Integridade/{o marcado como enviado está gravado, erros não perderam dados},
+      5.1/Extensibilidade/{uma fonte nova mudou só o kw},
+      3.8/Integridade/{o enviado está gravado, com o backend parado nada se perdeu},
       2.5/Experiência/{o comando não espera o envio, o custo ficou dentro da meta}} {
     \fill[destaque] (1.15,\y) circle (0.09);
     \node[txt, font=\fontsize{10.5}{13}\selectfont] at (1.5,\y) {\textbf{\n}: \d};}
+  \selo[anchor=west]{0.6,0.35}{dados simulados}
 \end{slide}
 \end{frame}
 

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="470" viewBox="0 0 1160 470" font-family="Inter, sans-serif" fill="#1b1f24">
+<defs><pattern id="h" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#fff"/><line x1="0" y1="0" x2="0" y2="10" stroke="#1b1f24" stroke-width="3"/></pattern></defs>
+<line x1="90" x2="1160" y1="300.0" y2="300.0" stroke="#c8ccd2"/><text x="78" y="307.0" font-size="21" text-anchor="end">0%</text>
+<line x1="90" x2="1160" y1="220.0" y2="220.0" stroke="#c8ccd2"/><text x="78" y="227.0" font-size="21" text-anchor="end">20%</text>
+<line x1="90" x2="1160" y1="140.0" y2="140.0" stroke="#c8ccd2"/><text x="78" y="147.0" font-size="21" text-anchor="end">40%</text>
+<line x1="90" x2="1160" y1="60.0" y2="60.0" stroke="#c8ccd2"/><text x="78" y="67.0" font-size="21" text-anchor="end">60%</text>
+<rect x="106" y="40.0" width="66" height="260.0" fill="#0b4f8a" stroke="#1b1f24"/>
+<text x="139.0" y="31.0" font-size="23" text-anchor="middle" font-weight="700">65%</text>
+<text transform="translate(147.0,322) rotate(-35)" font-size="21" text-anchor="end" font-weight="700">ccp_cryptofu</text>
+<rect x="202" y="45.454545454545496" width="66" height="254.5454545454545" fill="#0b4f8a" stroke="#1b1f24"/>
+<text x="235.0" y="36.454545454545496" font-size="23" text-anchor="middle" font-weight="700">64%</text>
+<text transform="translate(243.0,322) rotate(-35)" font-size="21" text-anchor="end" font-weight="700">adf7242_beetle</text>
+<rect x="298" y="75.0" width="66" height="225.0" fill="#0b4f8a" stroke="#1b1f24"/>
+<text x="331.0" y="66.0" font-size="23" text-anchor="middle" font-weight="700">56%</text>
+<text transform="translate(339.0,322) rotate(-35)" font-size="21" text-anchor="end" font-weight="700">snd_ua101_noodle</text>
+<rect x="394" y="77.77777777777777" width="66" height="222.22222222222223" fill="#0b4f8a" stroke="#1b1f24"/>
+<text x="427.0" y="68.77777777777777" font-size="23" text-anchor="middle" font-weight="700">56%</text>
+<text transform="translate(435.0,322) rotate(-35)" font-size="21" text-anchor="end" font-weight="700">vhost_scsi_zebra</text>
+<rect x="490" y="89.47368421052633" width="66" height="210.52631578947367" fill="#0b4f8a" stroke="#1b1f24"/>
+<text x="523.0" y="80.47368421052633" font-size="23" text-anchor="middle" font-weight="700">53%</text>
+<text transform="translate(531.0,322) rotate(-35)" font-size="21" text-anchor="end" font-weight="700">i2c_ljcarrot</text>
+<rect x="586" y="166.66666666666669" width="66" height="133.33333333333331" fill="#d5d9de" stroke="#1b1f24"/>
+<text x="619.0" y="157.66666666666669" font-size="23" text-anchor="middle">33%</text>
+<text transform="translate(627.0,322) rotate(-35)" font-size="21" text-anchor="end">defxx_ham</text>
+<rect x="682" y="171.18644067796612" width="66" height="128.81355932203388" fill="#d5d9de" stroke="#1b1f24"/>
+<text x="715.0" y="162.18644067796612" font-size="23" text-anchor="middle">32%</text>
+<text transform="translate(723.0,322) rotate(-35)" font-size="21" text-anchor="end">vme_fakebab</text>
+<rect x="778" y="172.72727272727275" width="66" height="127.27272727272725" fill="#d5d9de" stroke="#1b1f24"/>
+<text x="811.0" y="163.72727272727275" font-size="23" text-anchor="middle">32%</text>
+<text transform="translate(819.0,322) rotate(-35)" font-size="21" text-anchor="end">rt2x00pcicada</text>
+<rect x="874" y="173.68421052631578" width="66" height="126.31578947368422" fill="#d5d9de" stroke="#1b1f24"/>
+<text x="907.0" y="164.68421052631578" font-size="23" text-anchor="middle">32%</text>
+<text transform="translate(915.0,322) rotate(-35)" font-size="21" text-anchor="end">on20_pea</text>
+<rect x="970" y="180.0" width="66" height="120.0" fill="#d5d9de" stroke="#1b1f24"/>
+<text x="1003.0" y="171.0" font-size="23" text-anchor="middle">30%</text>
+<text transform="translate(1011.0,322) rotate(-35)" font-size="21" text-anchor="end">lm3639_bl_snail</text>
+<rect x="1066" y="214.45832448348958" width="66" height="85.54167551651042" fill="url(#h)" stroke="#1b1f24"/>
+<text x="1099.0" y="205.45832448348958" font-size="23" text-anchor="middle">21%</text>
+<text transform="translate(1107.0,322) rotate(-35)" font-size="21" text-anchor="end">média dos</text>
+<text transform="translate(1107.0,346) rotate(-35)" font-size="21" text-anchor="end">outros 790</text>
+</svg>

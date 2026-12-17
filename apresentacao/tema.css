@@ -1,0 +1,32 @@
+/* @theme tcc */
+@import 'default';
+section { width: 1280px; height: 720px; padding: 56px 64px; display: flex !important; flex-direction: column; flex-wrap: nowrap;
+  place-content: flex-start !important; justify-content: flex-start !important; align-items: stretch; background: #fff;
+  color: #1b1f24; font-family: Inter, 'Noto Sans', sans-serif; font-size: 30px; line-height: 1.35; }
+section::after { font-size: 20px; color: #4a5058; }
+h1 { font-size: 40px; line-height: 1.2; color: #0b4f8a; margin: 0 0 32px; }
+strong { color: #0b4f8a; }
+code { background: #eef1f4; }
+pre { font-size: 27px; background: #eef1f4; }
+section.capa { place-content: center !important; justify-content: center !important; }
+section.capa h1 { font-size: 56px; }
+.fim { margin-top: auto; font-size: 27px; color: #4a5058; }
+.linha { display: flex; align-items: stretch; justify-content: space-between; gap: 14px; margin: 20px 0; }
+.caixa { flex: 1; border: 3px solid #1b1f24; border-radius: 10px; padding: 18px 12px; text-align: center;
+  display: flex; flex-direction: column; justify-content: center; font-size: 27px; }
+.caixa b { font-size: 30px; }
+.novo { border-color: #0b4f8a; background: #e3eef8; border-width: 5px; }
+.opc { border-style: dashed; }
+.seta { align-self: center; font-size: 38px; }
+.fronteira { border-left: 6px dashed #a33b00; align-self: stretch; }
+.volta { border: 5px solid #0b4f8a; border-top: 0; border-radius: 0 0 18px 18px; text-align: center;
+  color: #0b4f8a; font-weight: 700; padding: 10px; margin: -6px 118px 0 430px; }
+.col { display: flex; gap: 32px; }
+.col > div { flex: 1; }
+.grande { font-size: 40px; line-height: 1.35; }
+.selo { display: inline-block; border: 4px solid #a33b00; color: #a33b00; font-weight: 700; padding: 4px 16px;
+  border-radius: 8px; font-size: 27px; }
+table { font-size: 29px; width: 100%; display: table; }
+td, th { padding: 10px 14px !important; }
+section.reserva h1::before { content: "Reserva · "; color: #4a5058; font-weight: 400; }
+section.reserva { font-size: 28px; }
