@@ -125,3 +125,34 @@ the database holds what the run stored. Remove the work dir when done.
 Files: `run.sh` (driver), `install.sh` (one simulated user), `mockdata.py` (MOCK history plan),
 `seed.py` (runs the plan through real kw), `module_names.txt` (MOCK module names), `stubs/` (fake clock,
 `make`, remote target and tripwires).
+
+## Cost of the gate
+
+`custo.sh` measures the time kw's telemetry gate adds to a command. It is separate from the validation
+above and needs only docker. It uses the same two checkouts (`KW_REPO`, `KW_TELEMETRY`), mounted read-only
+and copied inside the container; where the host has git, the output starts with their commits. The script
+works from any directory; the commands below are written from the repository root:
+
+```sh
+validacao/custo.sh                    # 10 rounds of 300 runs per state
+ROUNDS=2 N=30 validacao/custo.sh      # quick check that it works, not a measurement
+```
+
+It times `kw backup --help` with hyperfine against a baseline, the same kw without the block that loads
+`telemetry.sh` and calls the gate (so loading the file is part of the overhead), with 200 events pending in
+`kw.db`. From a checkout the command exits 2 ("Couldn't find the man page") in baseline and gated runs
+alike, so what is timed ends on that error path, after the gate has run. The states are:
+
+- `s1`: `kw_tele` not installed;
+- `s2`: consent refused;
+- `s3`: consented, upload not due, so the gate counts the pending events;
+- `s3b`: consented, inside the backoff after an attempt;
+- `s4`: consented and due, so the gate starts the upload (a stub `kw_tele` stands in for the real one).
+
+Each round runs the baseline and the five states in a shuffled order (`SEED`). The overhead of a state is
+its median minus the baseline median of the same round; the `SUMMARY` lines give the median, quartiles and
+range over the rounds. Before each timing of a state, an untimed run checks that it takes its intended
+path, and the script exits non-zero if it does not; the baseline has no path check.
+
+It does not cover other machines (the numbers are those of the one that ran it), a locked database, the
+consent question, or the send itself.
